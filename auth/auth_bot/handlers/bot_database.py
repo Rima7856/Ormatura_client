@@ -1,36 +1,41 @@
-#from auth.create_id import create_id_f
-
+import requests
+import json
+from auth.config import SECRET_KEY_FOR_REGISTRATION, path_URL_to_server, HEADERS
 from auth.registration import register_user
+endpoint = '/users/indefications'
 
-# Импортируем из существующего файла
-from databases.database import SessionLocal  # ваша сессия БД
-from databases.models import User  # ваши модели
-from databases.create_tables import create_tables
-
-create_tables()
-
-
-db = SessionLocal()
-# Файл auth/auth_bot/handlers/bot_database.py
+def get_all_user_indefications():
+    users = requests.get(path_URL_to_server + endpoint, headers=HEADERS)
+    if users.status_code != 200:
+        print("Ошибка запроса:", users.text)
+        return False
+    return users.json()
 
 # Пользователь в БД
 def user_in_db(user_id: int) -> bool:
-    try:
-        user = db.query(User).filter(User.user_id_tg_bot == user_id).first()
-        return user is not None
-    finally:
-        db.close()
+    list_all_user_indefications = get_all_user_indefications()
+    return any(u['user_id_tg_bot'] == user_id for u in list_all_user_indefications)
+
 
 # Регистрирует пользователя в БД
 
-
 def register_user_tg_bot(user_id: int, username: str, password: str) -> tuple[bool, str]:
     """Возвращает: (успех, сообщение, данные)"""
-    success, message_text, user_data = register_user(db, user_id, username, password)
+    success, message_text, user_data = register_user(user_id, username, password)
 
     return success, message_text
 
-#Написать ф-ии для изменения пароля и юзернейма
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -48,7 +53,7 @@ def register_user_tg_bot(user_id: int, username: str, password: str) -> tuple[bo
 #             async with session.post(
 #                     f"{API_BASE_URL}/auth/register",
 #                     json=data,
-#                     headers={"Content-Type": "application/json"}
+#                     HEADERS={"Content-Type": "application/json"}
 #             ) as response:
 #
 #                 if response.status == 200:
