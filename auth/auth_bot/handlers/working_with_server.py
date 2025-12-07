@@ -1,0 +1,43 @@
+import requests
+from auth.config import  path_URL_to_server, HEADERS
+from auth.registration import register_user
+
+def is_server_running(url: str = path_URL_to_server) -> bool:
+    try:
+        response = requests.get(f"{url}/health", timeout=5)
+
+        if response.status_code == 200 and response.json().get('status') == 'ok':
+            return True
+    except requests.exceptions.RequestException as e:
+        print("Сервер не работает ❌ ")
+    return False
+
+def user_in_db(phone_number: str) -> bool:
+    endpoint = '/users/user_in_db'
+
+    this_headers = HEADERS.copy()
+    this_headers.update({'X-Phone-Number': phone_number})
+    if_user_in_bd = requests.get(path_URL_to_server + endpoint, headers=this_headers)
+
+    return if_user_in_bd.json()['user_in_db']
+
+# Регистрирует пользователя в БД
+
+def register_user_tg_bot(phone_number: str, username: str, password: str) -> tuple[bool, str]:
+    """Возвращает: (успех, сообщение, данные)"""
+    success, message_text, user_data = register_user(phone_number, username, password)
+
+    return success, message_text
+
+
+
+
+# endpoint_i = '/users/indefications'
+#
+# def get_all_user_indefications():
+#
+#     users = requests.get(path_URL_to_server + endpoint_i, headers=HEADERS)
+#     if users.status_code != 200:
+#         print("Ошибка запроса:", users.text)
+#         return False
+#     return users.json()

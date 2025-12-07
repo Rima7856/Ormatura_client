@@ -4,7 +4,7 @@
     <content url="file://$MODULE_DIR$">
       <excludeFolder url="file://$MODULE_DIR$/.venv" />
     </content>
-    <orderEntry type="jdk" jdkName="Python 3.12 (telegram_bot_client_for_ormatura)" jdkType="Python SDK" />
+    <orderEntry type="jdk" jdkName="Python 3.12 (Ormatura_client)" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
 </module>
