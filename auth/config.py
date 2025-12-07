@@ -1,4 +1,4 @@
-id_tg_bot= '8288714825:AAEJDqQPL4xTPlcW2zlZP0p4PDk5rZ8SIJ4'
+id_tg_bot= '8265599683:AAE_fK2yfguGwbfeNU8QaJ9QDG_9yAN6Euk'
 API_BASE_URL = "http://localhost:8000" # URL FastAPI приложения
 SECRET_KEY_FOR_REGISTRATION = 'TgR7#kL9@zXq2$mP5!vBn8^sFd4*wJc6%hYt1&gMr0'
 SECRET_KEY_FOR_TOKEN = "your-secret-key"

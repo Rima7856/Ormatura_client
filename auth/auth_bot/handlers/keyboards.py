@@ -28,8 +28,18 @@ def noaccount():
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
                 [InlineKeyboardButton(text="Создать Аккаунт", callback_data="reg")],
-
+                [InlineKeyboardButton(text="🔙", callback_data="back")]
         ]
+    )
+    return keyboard
+
+def noaccount_only_add_client_db():
+    keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="Добавить номер телефона", callback_data="reg")],
+            [InlineKeyboardButton(text="🔙", callback_data="back")]
+        ]
+
     )
     return keyboard
 
@@ -38,7 +48,7 @@ def yesaccount():
         inline_keyboard=[
                 [InlineKeyboardButton(text="Изменить Ник", callback_data="changelogin")],
                 [InlineKeyboardButton(text="Изменить Пароль", callback_data="changepassword")],
-                [InlineKeyboardButton(text="Назад", callback_data="back")]
+                [InlineKeyboardButton(text="🔙", callback_data="back")]
         ]
     )
     return keyboard
@@ -56,7 +66,7 @@ def get_phone_button():
 def nazadtomenu():
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
-                [InlineKeyboardButton(text="Назад", callback_data="back")]
+                [InlineKeyboardButton(text="🔙", callback_data="back")]
         ]
     )
     return keyboard

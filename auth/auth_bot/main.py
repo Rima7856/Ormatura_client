@@ -5,12 +5,12 @@ create_tables()
 bot=Bot(token=id_tg_bot)
 dp=Dispatcher()
 
-user_phone = {}
 user_has_agree_with_policy = {}
 user_temp_data = {}
 
 @dp.message(Command('start'))
 async def start_handler(message:Message):
+
     if not await identify_answer_server(message):
         return
 
@@ -43,7 +43,7 @@ async def test_inline_k(callback:CallbackQuery):
         if callback.data == 'account':
             # Проверка на наличие аккаунта у пользователя в БД на клиенте тг бота (юзер_ид - телефон )
             if user_data_phone is None:
-                await callback.message.edit_text('У Вас ещё нет аккаунта', reply_markup=noaccount())
+                await callback.message.edit_text('У Вас ещё нет аккаунта', reply_markup=noaccount_only_add_client_db())
 
             # Проверка на наличие аккаунта в БД у пользователя на сервере
             elif not user_in_db(user_data_phone.phone):
@@ -53,28 +53,30 @@ async def test_inline_k(callback:CallbackQuery):
                 await callback.message.edit_text('Предложи идею/задай вопрос', reply_markup=yesaccount())
 
         elif callback.data == 'support':
-            await callback.message.edit_text('Сообщи об ошибке')
+            await callback.message.edit_text('Сообщи об ошибке', reply_markup=nazadtomenu())
             user_temp_data[user_id] = {"action": "support"}
 
         elif callback.data == 'back':
+            if user_id in user_temp_data:
+                del user_temp_data[user_id]
             await callback.message.edit_text('Меню', reply_markup=menu())
 
         elif flag_user_data_phone:
             if callback.data=='reg':
-                await callback.message.edit_text('Введите ник и пароль в формате: [НИК][ПРОБЕЛ][ПАРОЛЬ]')
+                await callback.message.edit_text('Введите ник и пароль в формате: [НИК][ПРОБЕЛ][ПАРОЛЬ]', reply_markup=nazadtomenu())
                 user_temp_data[user_id] = {"action": "registration"}
                 #бот собирает сообщение пользваотеля,после чего разделяет его split и добаляет в бд
             elif callback.data=='changelogin':
-                await callback.message.edit_text('Введите новый никнейм')
+                await callback.message.edit_text('Введите новый никнейм', reply_markup=nazadtomenu())
                 user_temp_data[user_id] = {"action": "change_username"}
                 # бот собирает сообщение пользваотеля,после чего изменяет его ник в бд
             elif callback.data=='changepassword':
-                await callback.message.edit_text('Введите новый пароль')
+                await callback.message.edit_text('Введите новый пароль', reply_markup=nazadtomenu())
                 user_temp_data[user_id] = {"action": "change_password"}
                 # бот собирает сообщение пользваотеля,после чего изменяет его пароль в бд
 
         else:
-            identified = await identify_user(callback.message, user_has_agree_with_policy, user_id, True)
+            await identify_user(callback.message, user_has_agree_with_policy, user_id, True)
 
 @dp.message(F.contact)
 async def get_contact(message: Message):
@@ -84,6 +86,7 @@ async def get_contact(message: Message):
     phone = message.contact.phone_number
     if not phone.startswith('+'):
         phone = '+' + phone
+
     user_id = message.from_user.id
 
     db = get_db()
@@ -94,18 +97,37 @@ async def get_contact(message: Message):
     if existing_by_user:
         # уже есть пользователь — обновляем номер
         update_user_phone(db, user_id, phone)
-        text_to_remove_button = f"Ваш номер обновлен на {phone} 🔄"
+        text_to_remove_button = f"Ваш номер обновлен на {phone[:2]+'*'*len(phone[2:-4])+phone[-4:]} 🔄"
     elif existing_by_phone:
-        text_to_remove_button = f"Ваш номер {phone} уже занят другим пользователем ❌"
+        text_to_remove_button = f"Этот номер ({phone[:2]+'*'*len(phone[2:-4])+phone[-4:]}) уже занят другим пользователем ❌"
     else:
         add_user_phone(db, user_id, phone)
-        text_to_remove_button = f"Ваш номер {phone} успешно сохранён! ✅"
+        text_to_remove_button = f"Номер {phone[:2]+'*'*len(phone[2:-4])+phone[-4:]} успешно сохранён! ✅"
 
 
     db.close()
+    keyboard = get_phone_button()
 
     # Убираем клавиатуру
-    await message.answer(text_to_remove_button, reply_markup=ReplyKeyboardRemove())
+    deleting_keyboard = await message.answer('Обновление базы данных 🔄', reply_markup=ReplyKeyboardRemove())
+    sent_message_id = deleting_keyboard.message_id
+    await asyncio.sleep(1)
+    await bot.delete_message(chat_id=message.chat.id, message_id=sent_message_id)
+
+
+    identified, user_data_phone, flag_user_data_phone = await identify_user(message, user_has_agree_with_policy, user_id, False,True)
+
+    if identified:
+
+        if user_data_phone is None:
+            await message.answer(f'{text_to_remove_button}', reply_markup=noaccount_only_add_client_db())
+
+        # Проверка на наличие аккаунта в БД у пользователя на сервере (если нет)
+        elif not user_in_db(user_data_phone.phone):
+            await message.answer(f'{text_to_remove_button}', reply_markup=noaccount())
+
+        else:
+            await message.answer('Предложи идею/задай вопрос', reply_markup=yesaccount())
 
 @dp.message(F.text)
 async def handle_text_input(message: Message):
