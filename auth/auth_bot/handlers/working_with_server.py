@@ -23,11 +23,11 @@ def user_in_db(phone_number: str) -> bool:
 
 # Регистрирует пользователя в БД
 
-def register_user_tg_bot(phone_number: str, username: str, password: str) -> tuple[bool, str]:
+def register_user_tg_bot(phone_number: str, username: str, password: str) -> tuple[bool, str, str]:
     """Возвращает: (успех, сообщение, данные)"""
     success, message_text, user_data = register_user(phone_number, username, password)
 
-    return success, message_text
+    return success, message_text, user_data
 
 
 
