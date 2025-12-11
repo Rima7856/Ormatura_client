@@ -29,5 +29,5 @@ def register_user(phone_number: str, username: str, password: str) -> tuple[bool
         except ValueError:
             data = response.text
 
-        return False, f'Ошибка : {response.status_code}', data
+        return False, f'Ошибка {response.status_code}', data
     # """Возвращает: (успех, сообщение, данные)"""
