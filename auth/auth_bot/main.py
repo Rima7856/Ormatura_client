@@ -63,7 +63,7 @@ async def test_inline_k(callback:CallbackQuery):
 
         elif flag_user_data_phone:
             if callback.data=='reg':
-                await callback.message.edit_text('Введите ник и пароль в формате: [НИК][ПРОБЕЛ][ПАРОЛЬ]', reply_markup=nazadtomenu())
+                await callback.message.edit_text('Введите ник и пароль в формате: НИК ПАРОЛЬ', reply_markup=nazadtomenu())
                 user_temp_data[user_id] = {"action": "registration"}
                 #бот собирает сообщение пользваотеля,после чего разделяет его split и добаляет в бд
             elif callback.data=='changelogin':
@@ -168,12 +168,15 @@ async def handle_text_input(message: Message):
                     return
 
                 username, password = parts
-                success, result_msg = register_user_tg_bot(phone_number, username, password)
-
+                success, result_msg, user_data = register_user_tg_bot(phone_number, username, password)
                 if success:
                     await message.answer(f"✅ {result_msg}", reply_markup=menu())
+                elif result_msg == 'Ошибка 400':
+                    await message.answer(f"❌ {user_data}. Введите: НИК ПАРОЛЬ")
+                    return
                 else:
-                    await message.answer(f"❌ {result_msg}")
+                    await message.answer(f"❌ {result_msg}. {user_data}")
+
 
                 del user_temp_data[user_id]
             elif action == "change_username":
