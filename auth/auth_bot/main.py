@@ -16,7 +16,7 @@ async def start_handler(message:Message):
 
     user_id = message.from_user.id
 
-    identified, user_data_phone, flag_user_data_phone = await identify_user(message, user_has_agree_with_policy, user_id, False, True)
+    identified= await identify_user(message, user_has_agree_with_policy, user_id, False)
     if identified:
         await message.answer('Меню', reply_markup=menu())
 
@@ -41,16 +41,9 @@ async def test_inline_k(callback:CallbackQuery):
 
     if identified:
         if callback.data == 'account':
-            # Проверка на наличие аккаунта у пользователя в БД на клиенте тг бота (юзер_ид - телефон )
-            if user_data_phone is None:
-                await callback.message.edit_text('У Вас ещё нет аккаунта', reply_markup=noaccount_only_add_client_db())
-
-            # Проверка на наличие аккаунта в БД у пользователя на сервере
-            elif not user_in_db(user_data_phone.phone):
-                await callback.message.edit_text('У Вас ещё нет аккаунта', reply_markup=noaccount())
-
-            else:
-                await callback.message.edit_text('Предложи идею/задай вопрос', reply_markup=yesaccount())
+            text_no = 'У Вас ещё нет аккаунта'
+            text_yes = 'Предложи идею/задай вопрос'
+            await indentify_account(user_data_phone, callback.message, text_no, text_yes, True)
 
         elif callback.data == 'support':
             await callback.message.edit_text('Сообщи об ошибке', reply_markup=nazadtomenu())
@@ -61,11 +54,12 @@ async def test_inline_k(callback:CallbackQuery):
                 del user_temp_data[user_id]
             await callback.message.edit_text('Меню', reply_markup=menu())
 
+        # Кнопки работы с аккаунтом
         elif flag_user_data_phone:
             if callback.data=='reg':
                 await callback.message.edit_text('Введите ник и пароль в формате: НИК ПАРОЛЬ', reply_markup=nazadtomenu())
                 user_temp_data[user_id] = {"action": "registration"}
-                #бот собирает сообщение пользваотеля,после чего разделяет его split и добаляет в бд
+                # бот собирает сообщение пользваотеля,после чего разделяет его split и добаляет в бд
             elif callback.data=='changelogin':
                 await callback.message.edit_text('Введите новый никнейм', reply_markup=nazadtomenu())
                 user_temp_data[user_id] = {"action": "change_username"}
@@ -74,7 +68,7 @@ async def test_inline_k(callback:CallbackQuery):
                 await callback.message.edit_text('Введите новый пароль', reply_markup=nazadtomenu())
                 user_temp_data[user_id] = {"action": "change_password"}
                 # бот собирает сообщение пользваотеля,после чего изменяет его пароль в бд
-
+        # В случае если номер телефона не в БД у тг-бота
         else:
             await identify_user(callback.message, user_has_agree_with_policy, user_id, True)
 
@@ -94,40 +88,45 @@ async def get_contact(message: Message):
     existing_by_phone = get_user_by_phone(db, phone)
     existing_by_user = get_user_by_id(db, user_id)
 
-    if existing_by_user:
-        # уже есть пользователь — обновляем номер
-        update_user_phone(db, user_id, phone)
-        text_to_remove_button = f"Ваш номер обновлен на {phone[:2]+'*'*len(phone[2:-4])+phone[-4:]} 🔄"
-    elif existing_by_phone:
-        text_to_remove_button = f"Этот номер ({phone[:2]+'*'*len(phone[2:-4])+phone[-4:]}) уже занят другим пользователем ❌"
-    else:
-        add_user_phone(db, user_id, phone)
-        text_to_remove_button = f"Номер {phone[:2]+'*'*len(phone[2:-4])+phone[-4:]} успешно сохранён! ✅"
-
-
     db.close()
     keyboard = get_phone_button()
 
     # Убираем клавиатуру
     deleting_keyboard = await message.answer('Обновление базы данных 🔄', reply_markup=ReplyKeyboardRemove())
+
+    # Добавить сюда логику добавления пользователя на сервер
+    if existing_by_user:
+        # уже есть пользователь — обновляем номер
+        update_user_phone(db, user_id, phone)
+        text_to_remove_button = f"Ваш номер обновлен на {phone[:2] + '*' * len(phone[2:-4]) + phone[-4:]} 🔄"
+    elif existing_by_phone:
+        text_to_remove_button = f"Этот номер ({phone[:2] + '*' * len(phone[2:-4]) + phone[-4:]}) уже занят другим пользователем ❌"
+    else:
+        add_user_phone(db, user_id, phone)
+        text_to_remove_button = f"Номер {phone[:2] + '*' * len(phone[2:-4]) + phone[-4:]} успешно сохранён! ✅"
     sent_message_id = deleting_keyboard.message_id
+
+
+
     await asyncio.sleep(1)
     await bot.delete_message(chat_id=message.chat.id, message_id=sent_message_id)
 
+    await message.answer(text_to_remove_button)
+    user_not_in_db_server = not user_in_db(phone)
+
+    if user_not_in_db_server:
+
+        await message.answer('Введите ник и пароль в формате: НИК ПАРОЛЬ', reply_markup=nazadtomenu())
+        user_temp_data[user_id] = {"action": "registration"}
+
+        return
 
     identified, user_data_phone, flag_user_data_phone = await identify_user(message, user_has_agree_with_policy, user_id, False,True)
 
     if identified:
-
-        if user_data_phone is None:
-            await message.answer(f'{text_to_remove_button}', reply_markup=noaccount_only_add_client_db())
-
-        # Проверка на наличие аккаунта в БД у пользователя на сервере (если нет)
-        elif not user_in_db(user_data_phone.phone):
-            await message.answer(f'{text_to_remove_button}', reply_markup=noaccount())
-
-        else:
-            await message.answer('Предложи идею/задай вопрос', reply_markup=yesaccount())
+        text_no = text_to_remove_button
+        text_yes = 'Предложи идею/задай вопрос'
+        await indentify_account(user_data_phone, message, text_no, text_yes)
 
 @dp.message(F.text)
 async def handle_text_input(message: Message):
@@ -186,7 +185,7 @@ async def handle_text_input(message: Message):
 
             # elif action == "change_username":
             #     #     Обработка смены никнейма
-            #         success, result_msg = await update_username(phone_number, text)
+            #         success, result_msg = await update_username(phone_number, text_no)
             #
             #         if success:
             #             await message.answer(f"✅ {result_msg}", reply_markup=menu())
@@ -197,7 +196,7 @@ async def handle_text_input(message: Message):
 
             # elif action == "change_password":
             #     # Обработка смены пароля
-            #     success, result_msg = await update_password(phone_number, text)
+            #     success, result_msg = await update_password(phone_number, text_no)
             #
             #     if success:
             #         await message.answer(f"✅ {result_msg}", reply_markup=menu())

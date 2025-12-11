@@ -38,6 +38,6 @@ def register_user_tg_bot(phone_number: str, username: str, password: str) -> tup
 #
 #     users = requests.get(path_URL_to_server + endpoint_i, headers=HEADERS)
 #     if users.status_code != 200:
-#         print("Ошибка запроса:", users.text)
+#         print("Ошибка запроса:", users.text_no)
 #         return False
 #     return users.json()
