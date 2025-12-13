@@ -30,6 +30,28 @@ def register_user_tg_bot(phone_number: str, username: str, password: str) -> tup
     return success, message_text, user_data
 
 
+def supporting_user(user_id: int, username: str, user_first_ser_names: str, text: str):
+    endpoint = '/support'
+
+    body = {
+        "user_id": user_id,
+        "username": username,
+        "user_first_ser_names": user_first_ser_names,
+        'text': text
+    }
+
+    response = requests.post(path_URL_to_server + endpoint, json=body, headers=HEADERS)
+
+    if response.status_code != 200:
+        print('Ошибка', response.status_code, 'содержание ответа сервера:', response.text)
+
+    success = response.status_code == 200
+
+    if success:
+        return True, 'Ваше сообщение успешно отправлено разработчикам!'
+    else:
+        return False, f'Ошибка на стороне сервера {response.status_code}'
+
 
 
 # endpoint_i = '/users/indefications'

@@ -149,8 +149,13 @@ async def handle_text_input(message: Message):
         if action == 'support':
             user_first_ser_names = f"{user.first_name} {user.last_name}" if user.last_name else user.first_name
             username = user.username if user.username else ''
-            save_suggestion(user_id, username, user_first_ser_names, text)
-            await bot.send_message(chat_id = user_id, text = 'Ваше сообщение успешно отправлено разработчикам!')
+
+            success, text_success = supporting_user(user_id, username, user_first_ser_names, text)
+            if success:
+                await bot.send_message(chat_id = user_id, text = text_success)
+            else:
+                await bot.send_message(chat_id=user_id, text=text_success)
+
             del user_temp_data[user_id]
             return
 
