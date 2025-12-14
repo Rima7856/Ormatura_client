@@ -21,6 +21,8 @@ pip install -r requirements.txt
 
 # Запуск бота (из домашней директории (cd ..)x2 после того шага)
 python -m auth.auth_bot.main
+# Если не хотим смотреть на работу терминала на Linux - в конце добавляем через пробел & для выхода из терминала - Ctrl+C
+
 
 # Для отлючения бота надо нажать Ctrl+C
 ^C
@@ -34,7 +36,8 @@ taskkill /PID {здесь номер второго столбца перед Co
 # п.2
 # Проверить, закончились процессы (п.1), если нет - п.2
  
-taskkill /F /IM python.exe
+taskkill /F /IM python.exe # Windows
+pkill python # Linux (x2) !!!
 # Все сессии в терминале
 ```
 <div align="center">
