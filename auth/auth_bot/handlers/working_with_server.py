@@ -31,7 +31,7 @@ def register_user_tg_bot(phone_number: str, username: str, password: str) -> tup
 
 
 def supporting_user(user_id: int, username: str, user_first_ser_names: str, text: str):
-    endpoint = '/support'
+    endpoint = '/support/'
 
     body = {
         "user_id": user_id,

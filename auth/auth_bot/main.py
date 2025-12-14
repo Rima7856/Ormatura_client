@@ -8,11 +8,13 @@ dp=Dispatcher()
 user_has_agree_with_policy = {}
 user_temp_data = {}
 
+text_answer_server_updating = 'Ожидание ответа сервера 🔄'
 @dp.message(Command('start'))
 async def start_handler(message:Message):
-
+    sent_message = await message.answer(text_answer_server_updating)
     if not await identify_answer_server(message):
         return
+    await sent_message.delete()  # Или await bot.delete_message(chat_id=message.chat.id, message_id=sent_message.message_id)
 
     user_id = message.from_user.id
 
@@ -22,14 +24,19 @@ async def start_handler(message:Message):
 
 @dp.message(Command('menu'))
 async def menu_handler(message:Message):
+    sent_message = await message.answer(text_answer_server_updating)
     if not await identify_answer_server(message):
         return
+    await sent_message.delete()  # Или await bot.delete_message(chat_id=message.chat.id, message_id=sent_message.message_id)
+
     await message.answer('Меню', reply_markup=menu())
 
 @dp.callback_query()
 async def test_inline_k(callback:CallbackQuery):
+    sent_message = await callback.message.answer(text_answer_server_updating)
     if not await identify_answer_server(callback.message):
         return
+    await sent_message.delete()  # Или await bot.delete_message(chat_id=message.chat.id, message_id=sent_message.message_id)
 
     user_id = callback.from_user.id
     if callback.data == 'agree':
@@ -74,8 +81,10 @@ async def test_inline_k(callback:CallbackQuery):
 
 @dp.message(F.contact)
 async def get_contact(message: Message):
+    sent_message = await message.answer(text_answer_server_updating)
     if not await identify_answer_server(message):
         return
+    await sent_message.delete()  # Или await bot.delete_message(chat_id=message.chat.id, message_id=sent_message.message_id)
 
     phone = message.contact.phone_number
     if not phone.startswith('+'):
@@ -130,8 +139,11 @@ async def get_contact(message: Message):
 
 @dp.message(F.text)
 async def handle_text_input(message: Message):
+    sent_message = await message.answer(text_answer_server_updating)
     if not await identify_answer_server(message):
         return
+    await sent_message.delete()  # Или await bot.delete_message(chat_id=message.chat.id, message_id=sent_message.message_id)
+
     user = message.from_user
     user_id = user.id
     text = message.text.strip()
