@@ -4,7 +4,7 @@ SECRET_KEY_FOR_REGISTRATION = 'TgR7#kL9@zXq2$mP5!vBn8^sFd4*wJc6%hYt1&gMr0'
 SECRET_KEY_FOR_TOKEN = "your-secret-key"
 if_testing = False
 if not if_testing:
-    path_URL_to_server = 'https://ormatura.ru/api/'
+    path_URL_to_server = 'http://web:8000/api/'
 else:
     path_URL_to_server = 'http://127.0.0.1:8000'
 # !
