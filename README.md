@@ -14,7 +14,7 @@ python -m venv venv
 venv\Scripts\activate  
 
 # Зависимости бота
-cd auth/auth_bot 
+cd auth/auth_bot # (на линукс лучше поэтапно: cd auth cd auth_bot )
 pip install -r requirements.txt
 
 # Запуск бота (из домашней директории (cd ..)x2 после того шага)
