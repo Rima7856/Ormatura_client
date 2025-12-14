@@ -28,7 +28,8 @@ python -m auth.auth_bot.main
 ^C
 
 # Если терминал завис,то в другом окне терминала пишем
-tasklist | findstr python 
+tasklist | findstr python # Windows
+ps aux | grep python # Linux
 # п.1
 
 taskkill /PID {здесь номер второго столбца перед Console} /F
