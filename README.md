@@ -10,8 +10,10 @@
 # Создание окружения
 python -m venv venv
 
-# Активация окружения
+# Активация окружения Windows
 venv\Scripts\activate  
+# Активация окружения Linux
+source venv/bin/activate
 
 # Зависимости бота
 cd auth/auth_bot # (на линукс лучше поэтапно: cd auth cd auth_bot )
