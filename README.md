@@ -9,6 +9,7 @@
 ```bash
 # Создание окружения
 python -m venv venv
+python3.12 -m venv .venv
 
 # Активация окружения Windows
 venv\Scripts\activate  
@@ -17,7 +18,7 @@ source venv/bin/activate
 
 # Зависимости бота
 cd auth/auth_bot # (на линукс лучше поэтапно: cd auth cd auth_bot )
-pip install -r requirements.txt
+pip install -r requirements/requirements.txt
 
 # Запуск бота (из домашней директории (cd ..)x2 после того шага)
 python -m auth.auth_bot.main
