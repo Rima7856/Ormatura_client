@@ -4,22 +4,28 @@ from src.databases.work_with_db_get_put_user import get_user_by_id
 from src.databases.dependencies import get_db
 
 from src.auth.auth_bot.handlers.working_with_server import user_in_db, is_server_running
-from src.auth.auth_bot.handlers.keyboards import get_phone_button, polkonf_pravilapolz, noaccount_only_add_client_db, noaccount, yesaccount
+from src.auth.auth_bot.handlers.keyboards import (
+    get_phone_button,
+    polkonf_pravilapolz,
+    noaccount_only_add_client_db,
+    noaccount,
+    yesaccount
+)
+
 
 def check_user_agree_privacy(user_has_agree_with_policy, user_id):
     return not ((
         not user_has_agree_with_policy[user_id]['has_agree_with_policy']
         if 'has_agree_with_policy' in user_has_agree_with_policy[
-        user_id] else True
+                                      user_id] else True
     ) if user_id in user_has_agree_with_policy else True)
 
-async def identify_user(
-        message:Message,
-        user_has_agree_with_policy,
-        user_id: int,
-        edit_keyboard: bool = False,
-        user_data_phone_and_flag_user_data_phone: bool = False):
 
+async def identify_user(message: Message,
+                        user_has_agree_with_policy,
+                        user_id: int,
+                        edit_keyboard: bool = False,
+                        user_data_phone_and_flag_user_data_phone: bool = False):
     user_data_phone = get_user_by_id(get_db(), user_id)
     flag_user_data_phone = False
 
@@ -32,7 +38,10 @@ async def identify_user(
 
     # Если нет согласия с политикой
     if not flag_has_agree_policy:
-        text = 'Нажимая на кнопку "Подтвердить" вы соглашаетесь с политикой конфиденциальности и правилами пользованиями ТГ-бота'
+        text = (
+            'Нажимая на кнопку "Подтвердить" вы соглашаетесь с политикой '
+            'конфиденциальности и правилами пользованиями ТГ-бота'
+        )
 
         if edit_keyboard:
             await message.edit_text(text, reply_markup=polkonf_pravilapolz())
@@ -60,11 +69,13 @@ async def identify_user(
 
     return True
 
+
 async def identify_answer_server(message):
     if not is_server_running():
         await message.answer('⚠️ Извините, сервер временно недоступен. Попробуйте позже.')
         return False
     return True
+
 
 async def indentify_account(user_data_phone, message, text_no: str, text_yes,  edit_keyboard: bool = False):
     if edit_keyboard:

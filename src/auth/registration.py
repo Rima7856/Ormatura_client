@@ -1,28 +1,29 @@
-import json
 import logging
 import requests
 from src.auth.config import path_URL_to_server, HEADERS
+
 endpoint = '/auth/register'
 
 logger = logging.getLogger("ormatura")
 
 """Возвращает: (успех, сообщение, данные)"""
+
+
 def register_user(phone_number: str, username: str, password: str) -> tuple[bool, str, dict | str]:
     body = {
-  "username": username,
-  "password": password,
-  "phone_number": phone_number
-}
+        "username": username,
+        "password": password,
+        "phone_number": phone_number
+    }
 
-    response = requests.post(path_URL_to_server+endpoint,
-    json=body,
-    headers=HEADERS
-    )
+    response = requests.post(path_URL_to_server + endpoint,
+                             json=body,
+                             headers=HEADERS
+                             )
     if response.status_code != 200:
         logger.info(f'Регистрация, код ошибки: {response.status_code}, содержание ответа сервера: {response.text}')
 
     success = response.status_code == 200
-
 
     if success:
         return True, 'Успешная регистрация!', response.json()

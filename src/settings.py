@@ -3,7 +3,6 @@ import logging
 import os
 from dotenv import load_dotenv
 
-
 logger = logging.getLogger("ormatura")
 
 

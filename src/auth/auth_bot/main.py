@@ -8,7 +8,8 @@ import asyncio
 from src.auth.config import id_tg_bot
 
 from src.auth.auth_bot.handlers.identify import identify_user, identify_answer_server, indentify_account
-from src.auth.auth_bot.handlers.keyboards import *
+from src.auth.auth_bot.handlers.keyboards import (menu,
+                                                  nazadtomenu)
 from src.auth.auth_bot.handlers.working_with_server import user_in_db, supporting_user, register_user_tg_bot
 
 from src.databases.create_tables import create_tables
@@ -19,33 +20,34 @@ logger = setup_logger()
 
 create_tables()
 
-bot=Bot(token=id_tg_bot)
-dp=Dispatcher()
+bot = Bot(token=id_tg_bot)
+dp = Dispatcher()
 
 user_has_agree_with_policy = {}
 user_temp_data = {}
 
 
 @dp.message(Command('start'))
-async def start_handler(message:Message):
-
+async def start_handler(message: Message):
     if not await identify_answer_server(message):
         return
 
     user_id = message.from_user.id
 
-    identified= await identify_user(message, user_has_agree_with_policy, user_id, False)
+    identified = await identify_user(message, user_has_agree_with_policy, user_id, False)
     if identified:
         await message.answer('Меню', reply_markup=menu())
 
+
 @dp.message(Command('menu'))
-async def menu_handler(message:Message):
+async def menu_handler(message: Message):
     if not await identify_answer_server(message):
         return
     await message.answer('Меню', reply_markup=menu())
 
+
 @dp.callback_query()
-async def test_inline_k(callback:CallbackQuery):
+async def test_inline_k(callback: CallbackQuery):
     if not await identify_answer_server(callback.message):
         return
 
@@ -55,7 +57,9 @@ async def test_inline_k(callback:CallbackQuery):
         await callback.message.edit_text('Меню', reply_markup=menu())
         return
 
-    identified, user_data_phone, flag_user_data_phone = await identify_user(callback.message, user_has_agree_with_policy, user_id, True, True)
+    identified, user_data_phone, flag_user_data_phone = await identify_user(callback.message,
+                                                                            user_has_agree_with_policy, user_id, True,
+                                                                            True)
 
     if identified:
         if callback.data == 'account':
@@ -74,21 +78,23 @@ async def test_inline_k(callback:CallbackQuery):
 
         # Кнопки работы с аккаунтом
         elif flag_user_data_phone:
-            if callback.data=='reg':
-                await callback.message.edit_text('Введите ник и пароль в формате: НИК ПАРОЛЬ', reply_markup=nazadtomenu())
+            if callback.data == 'reg':
+                await callback.message.edit_text('Введите ник и пароль в формате: НИК ПАРОЛЬ',
+                                                 reply_markup=nazadtomenu())
                 user_temp_data[user_id] = {"action": "registration"}
                 # бот собирает сообщение пользваотеля,после чего разделяет его split и добаляет в бд
-            elif callback.data=='changelogin':
+            elif callback.data == 'changelogin':
                 await callback.message.edit_text('Введите новый никнейм', reply_markup=nazadtomenu())
                 user_temp_data[user_id] = {"action": "change_username"}
                 # бот собирает сообщение пользваотеля,после чего изменяет его ник в бд
-            elif callback.data=='changepassword':
+            elif callback.data == 'changepassword':
                 await callback.message.edit_text('Введите новый пароль', reply_markup=nazadtomenu())
                 user_temp_data[user_id] = {"action": "change_password"}
                 # бот собирает сообщение пользваотеля,после чего изменяет его пароль в бд
         # В случае если номер телефона не в БД у тг-бота
         else:
             await identify_user(callback.message, user_has_agree_with_policy, user_id, True)
+
 
 @dp.message(F.contact)
 async def get_contact(message: Message):
@@ -107,7 +113,6 @@ async def get_contact(message: Message):
     existing_by_user = get_user_by_id(db, user_id)
 
     db.close()
-    keyboard = get_phone_button()
 
     # Убираем клавиатуру
     deleting_keyboard = await message.answer('Обновление базы данных 🔄', reply_markup=ReplyKeyboardRemove())
@@ -118,13 +123,12 @@ async def get_contact(message: Message):
         update_user_phone(db, user_id, phone)
         text_to_remove_button = f"Ваш номер обновлен на {phone[:2] + '*' * len(phone[2:-4]) + phone[-4:]} 🔄"
     elif existing_by_phone:
-        text_to_remove_button = f"Этот номер ({phone[:2] + '*' * len(phone[2:-4]) + phone[-4:]}) уже занят другим пользователем ❌"
+        text_to_remove_button = (f"Этот номер ({phone[:2] + '*' * len(phone[2:-4]) + phone[-4:]})"
+                                 "уже занят другим пользователем ❌")
     else:
         add_user_phone(db, user_id, phone)
         text_to_remove_button = f"Номер {phone[:2] + '*' * len(phone[2:-4]) + phone[-4:]} успешно сохранён! ✅"
     sent_message_id = deleting_keyboard.message_id
-
-
 
     await asyncio.sleep(1)
     await bot.delete_message(chat_id=message.chat.id, message_id=sent_message_id)
@@ -133,18 +137,19 @@ async def get_contact(message: Message):
     user_not_in_db_server = not user_in_db(phone)
 
     if user_not_in_db_server:
-
         await message.answer('Введите ник и пароль в формате: НИК ПАРОЛЬ', reply_markup=nazadtomenu())
         user_temp_data[user_id] = {"action": "registration"}
 
         return
 
-    identified, user_data_phone, flag_user_data_phone = await identify_user(message, user_has_agree_with_policy, user_id, False,True)
+    identified, user_data_phone, flag_user_data_phone = await identify_user(message, user_has_agree_with_policy,
+                                                                            user_id, False, True)
 
     if identified:
         text_no = text_to_remove_button
         text_yes = 'Предложи идею/задай вопрос'
         await indentify_account(user_data_phone, message, text_no, text_yes)
+
 
 @dp.message(F.text)
 async def handle_text_input(message: Message):
@@ -154,11 +159,12 @@ async def handle_text_input(message: Message):
     user_id = user.id
     text = message.text.strip()
 
-    identified, user_data_phone, flag_user_data_phone = await identify_user(message, user_has_agree_with_policy, user_id, False, True)
+    identified, user_data_phone, flag_user_data_phone = await identify_user(message, user_has_agree_with_policy,
+                                                                            user_id, False, True)
 
     if identified:
         # Если обычное сообщение - просто выводим меню
-        if not user_id in user_temp_data:
+        if user_id not in user_temp_data:
             await message.answer('Меню', reply_markup=menu())
             return
 
@@ -170,12 +176,11 @@ async def handle_text_input(message: Message):
 
             success, text_success = supporting_user(user_id, username, user_first_ser_names, text)
             if success:
-                await bot.send_message(chat_id = user_id, text = text_success)
+                await bot.send_message(chat_id=user_id, text=text_success)
             else:
                 await bot.send_message(chat_id=user_id, text=text_success)
             del user_temp_data[user_id]
             return
-
 
         identified = await identify_user(message, user_has_agree_with_policy, user_id, False)
         if identified:
@@ -197,7 +202,6 @@ async def handle_text_input(message: Message):
                     return
                 else:
                     await message.answer(f"❌ {result_msg}. {user_data}")
-
 
                 del user_temp_data[user_id]
             elif action == "change_username":
@@ -231,9 +235,12 @@ async def handle_text_input(message: Message):
 async def main():
     await dp.start_polling(bot)
 
+
 if __name__ == "__main__":
     logger.info('Bot starting...')
     try:
         asyncio.run(main())
+    except (KeyboardInterrupt, SystemExit):
+        logger.info("Bot stopped by user")
     except Exception as e:
-        logger.info("Бот остановлен пользователем")
+        logger.exception(f"Bot stopped with error: {e}")

@@ -1,8 +1,9 @@
 # app/models.py
-from sqlalchemy import Integer, Column, String, DateTime,  BigInteger
+from sqlalchemy import Integer, Column, String, DateTime, BigInteger
 # from sqlalchemy.orm import relationship
 from datetime import datetime
 from src.databases.database import Base
+
 
 class UserPhone(Base):
     __tablename__ = "user_phones"

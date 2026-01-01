@@ -1,7 +1,7 @@
 import logging
 
 import requests
-from src.auth.config import  path_URL_to_server, HEADERS
+from src.auth.config import path_URL_to_server, HEADERS
 from src.auth.registration import register_user
 
 
@@ -18,6 +18,7 @@ def is_server_running(url: str = path_URL_to_server) -> bool:
         logger.info(f"Сервер не работает ❌ \n{e}")
     return False
 
+
 def user_in_db(phone_number: str) -> bool:
     endpoint = '/users/user_in_db'
 
@@ -28,6 +29,7 @@ def user_in_db(phone_number: str) -> bool:
     return if_user_in_bd.json()['user_in_db']
 
 # Регистрирует пользователя в БД
+
 
 def register_user_tg_bot(phone_number: str, username: str, password: str) -> tuple[bool, str, str]:
     """Возвращает: (успех, сообщение, данные)"""
@@ -57,7 +59,6 @@ def supporting_user(user_id: int, username: str, user_first_ser_names: str, text
         return True, 'Ваше сообщение успешно отправлено разработчикам!'
     else:
         return False, f'Ошибка на стороне сервера {response.status_code}'
-
 
 
 # endpoint_i = '/users/indefications'

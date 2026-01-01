@@ -2,6 +2,7 @@ from aiogram.types import ReplyKeyboardMarkup, KeyboardButton, InlineKeyboardMar
 # import asyncio
 # from emoji import emoji
 
+
 def polkonf_pravilapolz():
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
@@ -12,6 +13,7 @@ def polkonf_pravilapolz():
         ]
     )
     return keyboard
+
 
 def menu():
     keyboard = InlineKeyboardMarkup(
@@ -24,6 +26,7 @@ def menu():
     )
     return keyboard
 
+
 def noaccount():
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
@@ -32,6 +35,7 @@ def noaccount():
         ]
     )
     return keyboard
+
 
 def noaccount_only_add_client_db():
     keyboard = InlineKeyboardMarkup(
@@ -43,6 +47,7 @@ def noaccount_only_add_client_db():
     )
     return keyboard
 
+
 def yesaccount():
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
@@ -53,6 +58,7 @@ def yesaccount():
     )
     return keyboard
 
+
 def get_phone_button():
     kb = ReplyKeyboardMarkup(
         keyboard=[
@@ -62,6 +68,7 @@ def get_phone_button():
         one_time_keyboard=True
     )
     return kb
+
 
 def nazadtomenu():
     keyboard = InlineKeyboardMarkup(

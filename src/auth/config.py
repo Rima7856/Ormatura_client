@@ -19,4 +19,4 @@ else:
 # !!
 # !
 
-HEADERS =  {'X-Secret-Key': SECRET_KEY_FOR_REGISTRATION}
+HEADERS = {'X-Secret-Key': SECRET_KEY_FOR_REGISTRATION}
