@@ -1,0 +1,15 @@
+/DATABASE_TG_BOT
+__pycache__/
+*.pyc
+*.pyo
+.env
+.venv/
+*.db
+*.sqlite3
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+.git/
+.gitignore

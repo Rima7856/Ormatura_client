@@ -1,50 +1,69 @@
 <div align="center">
 
 # 🌟 Вас приветствет клиент Ormatura. Современный мессенджер для россиян
+
+### Перед началом обязательно заполните файл .env в корне проекта!
 </div>
 
-## 🛠️ Разработка и быстрый старт
-
+## 🛠️ Быстрый старт (локально!!!)
 
 ```bash
-# Создание окружения
-python -m venv venv
-python3.12 -m venv .venv
+# Создание образа
+docker build -t ormatura_client_image .
 
-# Активация окружения Windows
-venv\Scripts\activate  
-# Активация окружения Linux
-source venv/bin/activate
-
-# Зависимости бота
-cd auth/auth_bot # (на линукс лучше поэтапно: cd auth cd auth_bot )
-pip install -r requirements/requirements.txt
-
-# Запуск бота (из домашней директории (cd ..)x2 после того шага)
-python -m auth.auth_bot.main
-# Если не хотим смотреть на работу терминала на Linux - в конце добавляем через пробел & для выхода из терминала - Ctrl+C
+# Запуск контейнера на Linux 
+docker run -d \
+  --name ormatura_client_bot \
+  --network host \
+  -v "$PWD/DATABASE_TG_BOT:/app/DATABASE_TG_BOT" \
+  --restart unless-stopped \
+  --env-file .env \
+  ormatura_client_image
 
 
-# Для отлючения бота надо нажать Ctrl+C
-^C
+# Остановка контейнера
+docker stop ormatura_client_bot 
 
-# Если терминал завис,то в другом окне терминала пишем
-tasklist | findstr python # Windows
-ps aux | grep python # Linux
-# п.1
+# Удаление контейнера
+docker rm -f ormatura_client_bot
 
-taskkill /PID {здесь номер второго столбца перед Console} /F
-# Пример  taskkill /PID 27252 /F
-# п.2
-# Проверить, закончились процессы (п.1), если нет - п.2
+# Удаление образа
+docker rmi ormatura_client_image
  
-taskkill /F /IM python.exe # Windows
-pkill python # Linux (x2) !!!
-# Все сессии в терминале
+ 
+# Перезапукс контейнера
+docker start ormatura_client_bot
+
+# Запуск контейнера на Windows (где -v - надо прописать путь к БД)
+docker run -d `
+  --name ormatura_client_bot `
+  --network host `
+  -p 8000:8000 `
+  -v "${PWD}\DATABASE_TG_BOT:/app/DATABASE_TG_BOT" `
+  --restart unless-stopped `
+  --env-file .env `
+
+  ormatura_client_image
 ```
+
+
+
+## 📊 Компоненты системы
+
+| Компонент | Технологии                              | Назначение                         |
+|-----------|-----------------------------------------|------------------------------------|
+| **📱 Client** | Kotlin, Android SDK, Aiogram, Python    | Мобильное приложение, Telegram-авторизация |
+| **🖥️ Server** | FastAPI                                 | Backend API                        |
+| **🗄️ Database** | SQLalchemy: SQLlite(начало), PostgreSQL | Хранение данных                    |
+
+---
+
 <div align="center">
 
 
-**Разработано [Rima7856](https://github.com/Rima7856), [Mathew](https://github.com/matvejg23854-afk)** 👩‍💻
+Логи: /src/core/logs/ (all.log, errors.log)
+
+
+**Разработано [Ogle](https://github.com/Rima7856), [Mathew](https://github.com/matvejg23854-afk)** 👩‍💻
 
 </div>
