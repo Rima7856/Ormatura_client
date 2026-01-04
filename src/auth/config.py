@@ -1,5 +1,5 @@
-from auth.settings import get_config
-from auth.tg_bot.tests.if_testing import if_testing
+from src.auth.settings import get_config
+from src.auth.tg_bot.tests.if_testing import if_testing
 
 data = get_config(True, True)
 

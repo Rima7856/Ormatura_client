@@ -1,7 +1,7 @@
 from aiogram.types import Message
 
-from auth.tg_bot.databases.work_with_db_get_put_user import get_user_by_id
-from auth.tg_bot.databases.dependencies import get_db
+from src.auth.tg_bot.databases.work_with_db_get_put_user import get_user_by_id
+from src.auth.tg_bot.databases.dependencies import get_db
 
 from working_with_server import user_in_db, is_server_running
 from keyboards import (
