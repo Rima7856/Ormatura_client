@@ -9,3 +9,5 @@ __pycache__/
 .vscode/
 .idea/
 *.iml
+.log
+/src/core/logs/
