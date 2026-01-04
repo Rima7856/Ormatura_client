@@ -1,20 +1,23 @@
-from src.core.logger import setup_logger
+from core.logger import setup_logger
 
 from aiogram import Dispatcher, Bot, F
 from aiogram.types import Message, CallbackQuery, ReplyKeyboardRemove
 from aiogram.filters import Command
 import asyncio
 
-from src.auth.config import id_tg_bot
+from auth.config import id_tg_bot
 
-from src.auth.auth_bot.handlers.identify import identify_user, identify_answer_server, indentify_account
-from src.auth.auth_bot.handlers.keyboards import (menu,
-                                                  nazadtomenu)
-from src.auth.auth_bot.handlers.working_with_server import user_in_db, supporting_user, register_user_tg_bot
+from auth.tg_bot.handlers.identify import identify_user, identify_answer_server, indentify_account
+from auth.tg_bot.handlers.keyboards import (menu,
+                                                nazadtomenu)
+from auth.tg_bot.handlers.working_with_server import user_in_db, supporting_user, register_user_tg_bot
 
-from src.databases.create_tables import create_tables
-from src.databases.dependencies import get_db
-from src.databases.work_with_db_get_put_user import add_user_phone, update_user_phone, get_user_by_phone, get_user_by_id
+from auth.tg_bot.databases.create_tables import create_tables
+from auth.tg_bot.databases.dependencies import get_db
+from auth.tg_bot.databases.work_with_db_get_put_user import (add_user_phone,
+                                                                 update_user_phone,
+                                                                 get_user_by_phone,
+                                                                 get_user_by_id)
 
 logger = setup_logger()
 

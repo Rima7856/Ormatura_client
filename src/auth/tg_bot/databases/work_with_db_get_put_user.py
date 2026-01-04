@@ -1,5 +1,5 @@
-from src.databases.models import UserPhone
-from src.databases.database import SessionLocal
+from models import UserPhone
+from database import SessionLocal
 
 
 def add_user_phone(db: SessionLocal, user_id: int, phone: str):

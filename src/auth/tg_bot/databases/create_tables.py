@@ -1,6 +1,6 @@
 # create_tables.py
-from src.databases.database import engine
-from src.databases.models import Base
+from database import engine
+from models import Base
 
 
 def create_tables():

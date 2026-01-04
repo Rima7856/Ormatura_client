@@ -1,10 +1,10 @@
 from aiogram.types import Message
 
-from src.databases.work_with_db_get_put_user import get_user_by_id
-from src.databases.dependencies import get_db
+from auth.tg_bot.databases.work_with_db_get_put_user import get_user_by_id
+from auth.tg_bot.databases.dependencies import get_db
 
-from src.auth.auth_bot.handlers.working_with_server import user_in_db, is_server_running
-from src.auth.auth_bot.handlers.keyboards import (
+from working_with_server import user_in_db, is_server_running
+from keyboards import (
     get_phone_button,
     polkonf_pravilapolz,
     noaccount_only_add_client_db,
