@@ -1,5 +1,5 @@
-from models import UserPhone
-from database import SessionLocal
+from src.clients.tg_bot.databases.models import UserPhone
+from src.clients.tg_bot.databases.database import SessionLocal
 
 
 def add_user_phone(db: SessionLocal, user_id: int, phone: str):

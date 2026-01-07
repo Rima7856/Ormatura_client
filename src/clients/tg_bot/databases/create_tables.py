@@ -1,6 +1,6 @@
 # create_tables.py
-from database import engine
-from models import Base
+from src.clients.tg_bot.databases.database import engine
+from src.clients.tg_bot.databases.models import Base
 
 
 def create_tables():

@@ -1,0 +1,10 @@
+from src.settings import settings
+
+id_tg_bot, SECRET_KEY_FOR_REGISTRATION = settings.ID_TG_BOT, settings.SECRET_KEY_FOR_REGISTRATION
+
+if not settings.IF_TESTING_SERVER:
+    path_URL_to_server = 'http://ormatura_server:8000'
+else:
+    path_URL_to_server = 'http://127.0.0.1:8000'
+
+HEADERS = {'X-Secret-Key': SECRET_KEY_FOR_REGISTRATION}

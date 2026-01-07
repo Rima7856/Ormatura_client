@@ -15,7 +15,7 @@ source venv/bin/activate
 pip install -r src/requirements/requirements.txt
 
 # Запуск бота (из домашней директории (cd ..)x2 после того шага)
-python -m src.auth.tg_bot.main
+python -m src.clients.tg_bot.main
 # Если не хотим смотреть на работу терминала на Linux - в конце добавляем через пробел & для выхода из терминала - Ctrl+C
 
 

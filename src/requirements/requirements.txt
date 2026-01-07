@@ -8,3 +8,7 @@ requests==2.32.5
 python-dotenv==1.2.1  # Read key-value pairs from a .env file and set them as environment variables
 
 flake8==7.3.0  # the modular source code checker: pep8 pyflakes and co
+
+pydantic  # Data validation using Python type hints
+
+pydantic-settings  # Settings management using Pydantic

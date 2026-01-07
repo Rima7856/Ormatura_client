@@ -1,5 +1,5 @@
 # app/dependencies.py
-from database import SessionLocal
+from src.clients.tg_bot.databases.database import SessionLocal
 
 
 def get_db():

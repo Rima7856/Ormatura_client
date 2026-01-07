@@ -2,7 +2,8 @@
 from sqlalchemy import Integer, Column, String, DateTime, BigInteger
 # from sqlalchemy.orm import relationship
 from datetime import datetime
-from database import Base
+
+from src.clients.tg_bot.databases.database import Base
 
 
 class UserPhone(Base):
