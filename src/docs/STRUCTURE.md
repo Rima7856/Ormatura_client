@@ -1,0 +1,1 @@
+### tree | grep -v '__pycache__' | grep -v '\.pyc$'

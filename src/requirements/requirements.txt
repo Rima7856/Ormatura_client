@@ -12,3 +12,5 @@ flake8==7.3.0  # the modular source code checker: pep8 pyflakes and co
 pydantic  # Data validation using Python type hints
 
 pydantic-settings  # Settings management using Pydantic
+
+pytest==9.0.2  # pytest: simple powerful testing with Python
