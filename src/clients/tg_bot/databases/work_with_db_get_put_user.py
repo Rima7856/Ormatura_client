@@ -3,6 +3,7 @@ from src.clients.tg_bot.databases.database import SessionLocal
 
 import re
 
+
 def add_user_phone(db, user_id: int, phone: str):
     if not re.match(r"^\+\d{11}$", phone):  # пример: +7XXXXXXXXXX
         raise ValueError("Некорректный номер телефона")

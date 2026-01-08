@@ -1,7 +1,7 @@
 # app/models.py
 from sqlalchemy import Integer, Column, String, DateTime, BigInteger
 # from sqlalchemy.orm import relationship
-from datetime import datetime, UTC
+from datetime import datetime  # , UTC
 
 from src.clients.tg_bot.databases.database import Base
 
