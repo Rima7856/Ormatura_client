@@ -5,6 +5,7 @@ BASE_DIR = Path(__file__).resolve().parents[1]
 
 
 class Settings(BaseSettings):
+    TESTING: bool = False
     DEBUG: bool = False
     ID_TG_BOT: str
     SECRET_KEY_FOR_REGISTRATION: str
