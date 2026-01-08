@@ -1,5 +1,6 @@
 /DATABASE_TG_BOT
 /DATABASE_TG_BOT_TEST
+logs
 __pycache__/
 *.pyc
 *.pyo
