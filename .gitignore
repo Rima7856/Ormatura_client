@@ -12,5 +12,4 @@ __pycache__/
 .idea/
 *.iml
 .log
-
 /src/core/logs/
