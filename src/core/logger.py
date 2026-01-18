@@ -1,6 +1,6 @@
 import logging
 import sys
-from os import mkdir
+import os
 from pathlib import Path
 from src.settings import settings
 
@@ -9,7 +9,7 @@ TEST_LOGS_DIR = BASE_DIR / "tests" / "logs"
 CORE_LOGS_DIR = BASE_DIR / "core" / "logs"
 
 LOG_DIR = TEST_LOGS_DIR if settings.TESTING else CORE_LOGS_DIR
-mkdir(LOG_DIR)
+os.makedirs(LOG_DIR, exist_ok=True)
 
 
 def setup_logger():
