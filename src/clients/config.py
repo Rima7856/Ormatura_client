@@ -1,4 +1,8 @@
 import os
+from src.settings import settings
+
+
+id_tg_bot, SECRET_KEY_FOR_REGISTRATION = settings.ID_TG_BOT, settings.SECRET_KEY_FOR_REGISTRATION
 
 IN_DOCKER = os.environ.get("IN_DOCKER", "0") == "1"
 
