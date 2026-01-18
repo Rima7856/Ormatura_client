@@ -2,7 +2,7 @@ import logging
 import requests
 from src.clients.config import path_URL_to_server, HEADERS
 
-endpoint = '/clients/register'
+endpoint = '/auth/register'
 
 logger = logging.getLogger("ormatura")
 
