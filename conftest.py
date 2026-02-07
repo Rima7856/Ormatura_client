@@ -1,3 +1,5 @@
-from src.tests.files.SET.change_to_debug import change_to_test
+import sys
+from pathlib import Path
 
-change_to_test()
+ROOT_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT_DIR))

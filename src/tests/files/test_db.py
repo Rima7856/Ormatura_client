@@ -1,11 +1,16 @@
 import pytest
 from sqlalchemy.orm import sessionmaker
 
+from src.tests.files.SET.change_to_debug import debug_settings
 from src.clients.tg_bot.databases.database import Base, engine
 from src.clients.tg_bot.databases.work_with_db_get_put_user import (add_user_phone,
                                                                     update_user_phone,
                                                                     get_user_by_phone,
                                                                     get_user_by_id)
+
+
+def test_change_to_test(db_session):
+    assert debug_settings
 
 
 @pytest.fixture(scope="module", autouse=True)

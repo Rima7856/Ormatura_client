@@ -1,8 +1,4 @@
 from src.settings import settings
+settings.TESTING = True
 
-
-def change_to_test():
-    settings.TESTING = True
-
-    debug_settings = settings.TESTING
-    return debug_settings
+debug_settings = settings.TESTING
