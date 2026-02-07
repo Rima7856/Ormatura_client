@@ -5,12 +5,13 @@ from aiogram.types import Message, CallbackQuery, ReplyKeyboardRemove
 from aiogram.filters import Command
 import asyncio
 
-from src.clients.config import id_tg_bot
+from src.clients.config import id_tg_bot, telegram_id_group_support
 
 from src.clients.tg_bot.handlers.identify import identify_user, identify_answer_server, indentify_account
 from src.clients.tg_bot.handlers.keyboards import (menu,
                                                    nazadtomenu)
 from src.clients.tg_bot.handlers.server.work_with_server import user_in_db, supporting_user, register_user_tg_bot
+from src.clients.tg_bot.handlers.support import suggestion
 
 from src.clients.tg_bot.databases.create_tables import create_tables
 from src.clients.tg_bot.databases.dependencies import get_db
@@ -178,10 +179,15 @@ async def handle_text_input(message: Message):
             username = user.username if user.username else ''
 
             success, text_success = supporting_user(user_id, username, user_first_ser_names, text)
+
+
+            text_to_developer = suggestion(user_id, username, user_first_ser_names, text)
+            await bot.send_message(chat_id=telegram_id_group_support, text=text_to_developer)
+
+
             if success:
                 await bot.send_message(chat_id=user_id, text=text_success)
-            else:
-                await bot.send_message(chat_id=user_id, text=text_success)
+
             del user_temp_data[user_id]
             return
 

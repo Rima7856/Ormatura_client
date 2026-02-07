@@ -1,6 +1,7 @@
 import logging
 
 import requests
+
 from src.clients.config import path_URL_to_server, HEADERS
 from src.clients.registration import register_user
 from src.clients.tg_bot.handlers.server.endpoints import (health_endpoint,
@@ -53,6 +54,8 @@ def supporting_user(user_id: int, username: str, user_first_ser_names: str, text
         'text': text
     }
 
+
+
     response = requests.post(path_URL_to_server + endpoint, json=body, headers=HEADERS)
 
     if response.status_code != 200:
@@ -64,14 +67,3 @@ def supporting_user(user_id: int, username: str, user_first_ser_names: str, text
         return True, 'Ваше сообщение успешно отправлено разработчикам!'
     else:
         return False, f'Ошибка на стороне сервера {response.status_code}'
-
-
-# endpoint_i = '/users/indefications'
-#
-# def get_all_user_indefications():
-#
-#     users = requests.get(path_URL_to_server + endpoint_i, headers=HEADERS)
-#     if users.status_code != 200:
-#         logger.info(f"Ошибка запроса:  {users.text_no}")
-#         return False
-#     return users.json()
