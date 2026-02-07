@@ -1,8 +1,9 @@
 import logging
 import requests
 from src.clients.config import path_URL_to_server, HEADERS
+from src.clients.tg_bot.handlers.server.endpoints import register_endpoint
 
-endpoint = '/auth/register'
+endpoint = register_endpoint
 
 logger = logging.getLogger("ormatura")
 

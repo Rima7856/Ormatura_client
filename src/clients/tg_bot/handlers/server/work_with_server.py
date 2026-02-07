@@ -3,14 +3,19 @@ import logging
 import requests
 from src.clients.config import path_URL_to_server, HEADERS
 from src.clients.registration import register_user
+from src.clients.tg_bot.handlers.server.endpoints import (health_endpoint,
+                                                          phone_user_in_db_endpoint,
+                                                          support_endpoint)
 
 
 logger = logging.getLogger("ormatura")
 
 
 def is_server_running(url: str = path_URL_to_server) -> bool:
+    endpoint = health_endpoint
+
     try:
-        response = requests.get(f"{url}/health", timeout=5)
+        response = requests.get(url+endpoint, timeout=5)
 
         if response.status_code == 200 and response.json().get('status') == 'ok':
             return True
@@ -20,7 +25,7 @@ def is_server_running(url: str = path_URL_to_server) -> bool:
 
 
 def user_in_db(phone_number: str) -> bool:
-    endpoint = '/users/user_in_db'
+    endpoint = phone_user_in_db_endpoint
 
     this_headers = HEADERS.copy()
     this_headers.update({'X-Phone-Number': phone_number})
@@ -39,7 +44,7 @@ def register_user_tg_bot(phone_number: str, username: str, password: str) -> tup
 
 
 def supporting_user(user_id: int, username: str, user_first_ser_names: str, text: str):
-    endpoint = '/support/'
+    endpoint = support_endpoint
 
     body = {
         "user_id": user_id,

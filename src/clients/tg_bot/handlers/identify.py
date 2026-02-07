@@ -3,7 +3,7 @@ from aiogram.types import Message
 from src.clients.tg_bot.databases.work_with_db_get_put_user import get_user_by_id
 from src.clients.tg_bot.databases.dependencies import get_db
 
-from src.clients.tg_bot.handlers.working_with_server import user_in_db, is_server_running
+from src.clients.tg_bot.handlers.server.work_with_server import user_in_db, is_server_running
 from src.clients.tg_bot.handlers.keyboards import (
     get_phone_button,
     polkonf_pravilapolz,

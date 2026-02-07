@@ -10,7 +10,7 @@ from src.clients.config import id_tg_bot
 from src.clients.tg_bot.handlers.identify import identify_user, identify_answer_server, indentify_account
 from src.clients.tg_bot.handlers.keyboards import (menu,
                                                    nazadtomenu)
-from src.clients.tg_bot.handlers.working_with_server import user_in_db, supporting_user, register_user_tg_bot
+from src.clients.tg_bot.handlers.server.work_with_server import user_in_db, supporting_user, register_user_tg_bot
 
 from src.clients.tg_bot.databases.create_tables import create_tables
 from src.clients.tg_bot.databases.dependencies import get_db
