@@ -54,8 +54,6 @@ def supporting_user(user_id: int, username: str, user_first_ser_names: str, text
         'text': text
     }
 
-
-
     response = requests.post(path_URL_to_server + endpoint, json=body, headers=HEADERS)
 
     if response.status_code != 200:

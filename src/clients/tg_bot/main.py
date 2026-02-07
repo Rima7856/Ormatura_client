@@ -180,10 +180,8 @@ async def handle_text_input(message: Message):
 
             success, text_success = supporting_user(user_id, username, user_first_ser_names, text)
 
-
             text_to_developer = suggestion(user_id, username, user_first_ser_names, text)
             await bot.send_message(chat_id=telegram_id_group_support, text=text_to_developer)
-
 
             if success:
                 await bot.send_message(chat_id=user_id, text=text_success)
