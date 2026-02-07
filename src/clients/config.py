@@ -2,7 +2,7 @@ import os
 from src.settings import settings
 
 telegram_id_developer = 5787343457
-telegram_id_group_support = -5060186498
+telegram_id_group_support = -1003546072901
 
 id_tg_bot, SECRET_KEY_FOR_REGISTRATION = settings.ID_TG_BOT, settings.SECRET_KEY_FOR_REGISTRATION
 
