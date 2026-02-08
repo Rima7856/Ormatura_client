@@ -7,7 +7,7 @@ import asyncio
 
 from src.clients.config import id_tg_bot, telegram_id_group_support
 
-from src.clients.tg_bot.handlers.identify import identify_user, identify_answer_server, indentify_account
+from src.clients.tg_bot.handlers.identify import identify_user, identify_answer_server, indentify_account, if_get_contact_this_user
 from src.clients.tg_bot.handlers.keyboards import (menu,
                                                    nazadtomenu)
 from src.clients.tg_bot.handlers.server.work_with_server import user_in_db, supporting_user, register_user_tg_bot
@@ -110,6 +110,8 @@ async def get_contact(message: Message):
         phone = '+' + phone
 
     user_id = message.from_user.id
+    if not(if_get_contact_this_user.get(user_id)):
+        await message.answer("Этот аккаунт зарегистрирован с другим номером")
 
     db = get_db()
 
