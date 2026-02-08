@@ -7,7 +7,7 @@ import asyncio
 
 from src.clients.config import id_tg_bot, telegram_id_group_support
 
-from src.clients.tg_bot.handlers.identify import identify_user, identify_answer_server, indentify_account, if_get_contact_this_user
+from src.clients.tg_bot.handlers.identify import identify_user, identify_answer_server, indentify_account  # , if_get_contact_this_user
 from src.clients.tg_bot.handlers.keyboards import (menu,
                                                    nazadtomenu)
 from src.clients.tg_bot.handlers.server.work_with_server import user_in_db, supporting_user, register_user_tg_bot
@@ -110,8 +110,15 @@ async def get_contact(message: Message):
         phone = '+' + phone
 
     user_id = message.from_user.id
-    if not(if_get_contact_this_user.get(user_id)):
-        await message.answer("Этот аккаунт зарегистрирован с другим номером")
+    # global if_get_contact_this_user
+    #
+    # if not if_get_contact_this_user.get(user_id):
+    #     await message.answer("Этот аккаунт зарегистрирован с другим номером")
+    #     return
+
+    if message.contact.user_id != message.from_user.id:
+        await message.answer("❌ Ошибка: пожалуйста, используйте кнопку, чтобы отправить СВОЙ номер.")
+        return
 
     db = get_db()
 
@@ -127,6 +134,9 @@ async def get_contact(message: Message):
     if existing_by_user:
         # уже есть пользователь — обновляем номер
         update_user_phone(db, user_id, phone)
+
+        # del if_get_contact_this_user[user_id]
+
         text_to_remove_button = f"Ваш номер обновлен на {phone[:2] + '*' * len(phone[2:-4]) + phone[-4:]} 🔄"
     elif existing_by_phone:
         text_to_remove_button = (f"Этот номер ({phone[:2] + '*' * len(phone[2:-4]) + phone[-4:]})"

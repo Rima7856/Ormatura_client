@@ -1,5 +1,5 @@
 from aiogram.types import Message
-from sqlalchemy.testing.config import mark_base_test_class
+# from sqlalchemy.testing.config import mark_base_test_class
 
 from src.clients.tg_bot.databases.work_with_db_get_put_user import get_user_by_id
 from src.clients.tg_bot.databases.dependencies import get_db
@@ -13,7 +13,7 @@ from src.clients.tg_bot.handlers.keyboards import (
     yesaccount
 )
 
-if_get_contact_this_user = {}
+# if_get_contact_this_user = {}
 
 def check_user_agree_privacy(user_has_agree_with_policy, user_id):
     return not ((
@@ -66,9 +66,9 @@ async def identify_user(message: Message,
             await message.edit_text('Вы вышли из меню 🔚')
 
         await message.answer("Пожалуйста, нажмите кнопку, чтобы отправить номер телефона:", reply_markup=keyboard)
-        global if_get_contact_this_user
+        # global if_get_contact_this_user
 
-        if_get_contact_this_user[user_id] = True
+        # if_get_contact_this_user[user_id] = True
 
         return False
 
