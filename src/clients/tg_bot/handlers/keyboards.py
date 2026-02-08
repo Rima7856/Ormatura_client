@@ -6,7 +6,7 @@ from aiogram.types import ReplyKeyboardMarkup, KeyboardButton, InlineKeyboardMar
 def polkonf_pravilapolz():
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
-                [InlineKeyboardButton(text="Политика Конфиденциальности🏇:", url="https://api.ormatura.ru/police/")],
+                [InlineKeyboardButton(text="Политика Конфиденциальности🏇", url="https://api.ormatura.ru/police/")],
                 [InlineKeyboardButton(text="Правила Пользования", url="https://api.ormatura.ru/police/")],
                 [InlineKeyboardButton(text="Подтвердить", callback_data="agree")]
         ]
