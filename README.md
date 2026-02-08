@@ -60,7 +60,7 @@ docker run -d `
 <div align="center">
 
 
-Логи: /src/core/logs/ (all.log, errors.log)
+Логи: **/src/core/logs/ (all.log, errors.log)**
 
 
 **Разработано [Ogle](https://github.com/Rima7856), [Mathew](https://github.com/matvejg23854-afk)** 👩‍💻
