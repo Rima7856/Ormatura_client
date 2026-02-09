@@ -63,6 +63,6 @@ def supporting_user(user_id: int, username: str, user_first_ser_names: str, text
 
     if success:
         return True, '''Спасибо за помощь!
-Мы сообщим вам когда ошибка будет исправлена.'''
+Мы сообщим вам, когда ошибка будет исправлена.'''
     else:
         return False, f'Ошибка на стороне сервера {response.status_code}'
