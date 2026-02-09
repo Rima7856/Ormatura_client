@@ -62,6 +62,7 @@ def supporting_user(user_id: int, username: str, user_first_ser_names: str, text
     success = response.status_code == 200
 
     if success:
-        return True, 'Ваше сообщение успешно отправлено разработчикам!'
+        return True, '''Спасибо за помощь!
+        Мы сообщим вам когда ошибка будет исправлена.'''
     else:
         return False, f'Ошибка на стороне сервера {response.status_code}'
