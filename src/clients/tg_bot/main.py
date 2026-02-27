@@ -207,7 +207,7 @@ async def handle_text_input(message: Message):
 
             if action == "registration":
                 # Обработка регистрации
-                parts = text.split()
+                parts = text.strip().split()
                 if len(parts) != 2:
                     await message.answer("❌ Неправильный формат. Введите: НИК ПАРОЛЬ")
                     return
