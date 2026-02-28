@@ -31,9 +31,9 @@ async def is_server_running() -> bool:
             return True
 
     except httpx.RequestError as e:
-        logger.info(f"Сервер не работает ❌ \n{e}")
+        logger.error(f"Сервер не работает ❌ \n{e}")
     except httpx.HTTPStatusError as e:
-        logger.info(f"Сервер не работает ❌ \n{e}")
+        logger.error(f"Сервер не работает ❌ \n{e}")
 
     return False
 
