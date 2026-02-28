@@ -2,8 +2,6 @@ import logging
 import httpx
 from src.clients.config import HEADERS
 from src.clients.tg_bot.handlers.server.endpoints import register_endpoint
-from src.clients.tg_bot.handlers.server.work_with_server import client
-
 
 endpoint = register_endpoint
 logger = logging.getLogger("ormatura")
@@ -11,7 +9,7 @@ logger = logging.getLogger("ormatura")
 """Возвращает: (успех, сообщение, данные)"""
 
 
-async def register_user(phone_number: str, username: str, password: str) -> tuple[bool, str, dict | str]:
+async def register_user(client: httpx.AsyncClient, phone_number: str, username: str, password: str) -> tuple[bool, str, dict | str]:
     body = {
         "username": username,
         "password": password,

@@ -7,10 +7,17 @@ import asyncio
 
 from src.clients.config import id_tg_bot, telegram_id_group_support
 
-from src.clients.tg_bot.handlers.identify import identify_user, identify_answer_server, indentify_account  # , if_get_contact_this_user
+from src.clients.tg_bot.handlers.identify import (identify_user,
+                                                  identify_answer_server,
+                                                  indentify_account)  # , if_get_contact_this_user
 from src.clients.tg_bot.handlers.keyboards import (menu,
                                                    nazadtomenu)
-from src.clients.tg_bot.handlers.server.work_with_server import user_in_db, supporting_user, register_user_tg_bot
+from src.clients.tg_bot.handlers.server.work_with_server import (user_in_db,
+                                                                 supporting_user,
+                                                                 register_user_tg_bot,
+                                                                 update_username,
+                                                                 update_password,
+                                                                 close_client)
 from src.clients.tg_bot.handlers.support import suggestion
 
 from src.clients.tg_bot.databases.create_tables import create_tables
@@ -29,7 +36,7 @@ dp = Dispatcher()
 
 user_has_agree_with_policy = {}
 user_temp_data = {}
-
+user_username_password = {}
 
 @dp.message(Command('start'))
 async def start_handler(message: Message):
@@ -83,9 +90,9 @@ async def test_inline_k(callback: CallbackQuery):
         # Кнопки работы с аккаунтом
         elif flag_user_data_phone:
             if callback.data == 'reg':
-                await callback.message.edit_text('Введите ник и пароль в формате: НИК ПАРОЛЬ',
+                await callback.message.edit_text('Введите username пользователя:',
                                                  reply_markup=nazadtomenu())
-                user_temp_data[user_id] = {"action": "registration"}
+                user_temp_data[user_id] = {"action": "registration_username"}
                 # бот собирает сообщение пользваотеля,после чего разделяет его split и добаляет в бд
             elif callback.data == 'changelogin':
                 await callback.message.edit_text('Введите новый никнейм', reply_markup=nazadtomenu())
@@ -150,7 +157,7 @@ async def get_contact(message: Message):
     await bot.delete_message(chat_id=message.chat.id, message_id=sent_message_id)
 
     await message.answer(text_to_remove_button)
-    user_not_in_db_server = not user_in_db(phone)
+    user_not_in_db_server = not await user_in_db(phone)
 
     if user_not_in_db_server:
         await message.answer('Введите ник и пароль в формате: НИК ПАРОЛЬ', reply_markup=nazadtomenu())
@@ -165,6 +172,28 @@ async def get_contact(message: Message):
         text_no = text_to_remove_button
         text_yes = 'Предложи идею/задай вопрос'
         await indentify_account(user_data_phone, message, text_no, text_yes)
+
+
+import re
+
+
+def validate_input(text: str, field: str) -> tuple[bool, str]:
+    if field == "username":
+        if not (3 <= len(text) <= 32):
+            return False, "Имя пользователя должно быть от 3 до 32 символов"
+        if not re.match(r"^[a-zA-Z0-9_]+$", text):
+            return False, "Имя пользователя может содержать только латинские буквы, цифры и _"
+        return True, "OK"
+
+    elif field == "password":
+        if not (3 <= len(text) <= 32):
+            return False, "Пароль должен быть от 3 до 32 символов"
+        if re.search(r"\s", text):
+            return False, "Пароль не должен содержать пробелы"
+        return True, "OK"
+
+    else:
+        return False, "Неверное поле для проверки"
 
 
 @dp.message(F.text)
@@ -205,60 +234,92 @@ async def handle_text_input(message: Message):
         if identified:
             phone_number = user_data_phone.phone
 
-            if action == "registration":
-                # Обработка регистрации
-                parts = text.strip().split()
-                if len(parts) != 2:
-                    await message.answer("❌ Неправильный формат. Введите: НИК ПАРОЛЬ")
+            # Обработка регистрации
+            if action == "registration_username":
+
+                text = text.strip()
+                type_ = "username"
+                valid, error_valid = validate_input(text, type_)
+
+                if not valid:
+                    await message.answer(f"❌ {error_valid}")
+                    await message.answer("Введите username снова:")
                     return
 
-                username, password = parts
-                success, result_msg, user_data = register_user_tg_bot(phone_number, username, password)
+                user_username_password[user_id] = {'username': text}
+
+                await message.answer('Введите пароль пользователя:',
+                                                 reply_markup=nazadtomenu())
+                user_temp_data[user_id] = {"action": "registration_password"}
+
+            elif action == "registration_password":
+                text = text.strip()
+
+                type_ = "password"
+                valid, error_valid = validate_input(text, type_)
+
+                if not valid:
+                    await message.answer(f"❌ {error_valid}")
+                    await message.answer("Введите пароль снова:")
+                    return
+
+                user_username_password[user_id]['password'] = text
+
+                username = user_username_password.get(user_id).get('username')
+                password = user_username_password.get(user_id).get('password')
+
+                success, result_msg, user_data =  await register_user_tg_bot(phone_number, username, password)
                 if success:
                     await message.answer(f"✅ {result_msg}", reply_markup=menu())
                 elif result_msg == 'Ошибка 400':
-                    await message.answer(f"❌ {user_data}. Введите: НИК ПАРОЛЬ")
+                    await message.answer(f"❌ {user_data}. Введите: заново пароль")
+                    user_temp_data[user_id] = {"action": "registration_username"}
                     return
                 else:
                     await message.answer(f"❌ {result_msg}. {user_data}")
+                    user_temp_data[user_id] = {"action": "registration_username"}
 
+                await message.delete()
                 del user_temp_data[user_id]
+
             elif action == "change_username":
+
+                # #     Обработка смены никнейма
+                # success, result_msg = await update_username(phone_number, text_no)
+                #
+                # if success:
+                #     await message.answer(f"✅ {result_msg}", reply_markup=menu())
+                # else:
+                #     await message.answer(f"❌ {result_msg}")
+
                 del user_temp_data[user_id]
+
             elif action == "change_password":
+                # # Обработка смены пароля
+                # success, result_msg = await update_password(phone_number, text_no)
+                #
+                # if success:
+                #     await message.answer(f"✅ {result_msg}", reply_markup=menu())
+                # else:
+                #     await message.answer(f"❌ {result_msg}")
+
                 del user_temp_data[user_id]
-
-            # elif action == "change_username":
-            #     #     Обработка смены никнейма
-            #         success, result_msg = await update_username(phone_number, text_no)
-            #
-            #         if success:
-            #             await message.answer(f"✅ {result_msg}", reply_markup=menu())
-            #         else:
-            #             await message.answer(f"❌ {result_msg}")
-            #
-            #         del user_temp_data[phone_number]
-
-            # elif action == "change_password":
-            #     # Обработка смены пароля
-            #     success, result_msg = await update_password(phone_number, text_no)
-            #
-            #     if success:
-            #         await message.answer(f"✅ {result_msg}", reply_markup=menu())
-            #     else:
-            #         await message.answer(f"❌ {result_msg}")
-            #
-            #     del user_temp_data[phone_number]
 
 
 async def main():
     await dp.start_polling(bot)
 
 
-if __name__ == "__main__":
-    logger.info('Bot starting...')
+async def main_wrapper():
     try:
-        asyncio.run(main())
+        await main()
+    finally:
+        await close_client()
+
+if __name__ == "__main__":
+    logger.info("Bot starting...")
+    try:
+        asyncio.run(main_wrapper())
     except (KeyboardInterrupt, SystemExit):
         logger.info("Bot stopped by user")
     except Exception as e:

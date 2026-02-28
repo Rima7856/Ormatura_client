@@ -77,7 +77,7 @@ async def identify_user(message: Message,
 
 
 async def identify_answer_server(message):
-    if not is_server_running():
+    if not await is_server_running():
         await message.answer('⚠️ Извините, сервер временно недоступен. Попробуйте позже.')
         return False
     return True
@@ -89,7 +89,7 @@ async def indentify_account(user_data_phone, message, text_no: str, text_yes,  e
             await message.edit_text(text_no, reply_markup=noaccount_only_add_client_db())
 
         # Проверка на наличие аккаунта в БД у пользователя на сервере
-        elif not user_in_db(user_data_phone.phone):
+        elif not await user_in_db(user_data_phone.phone):
             await message.edit_text(text_no, reply_markup=noaccount())
 
         else:
@@ -99,7 +99,7 @@ async def indentify_account(user_data_phone, message, text_no: str, text_yes,  e
             await message.answer(text_no, reply_markup=noaccount_only_add_client_db())
 
         # Проверка на наличие аккаунта в БД у пользователя на сервере
-        elif not user_in_db(user_data_phone.phone):
+        elif not await user_in_db(user_data_phone.phone):
             await message.answer(text_no, reply_markup=noaccount())
 
         else:
