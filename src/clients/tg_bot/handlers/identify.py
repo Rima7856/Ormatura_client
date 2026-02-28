@@ -15,12 +15,13 @@ from src.clients.tg_bot.handlers.keyboards import (
 
 # if_get_contact_this_user = {}
 
-def check_user_agree_privacy(user_has_agree_with_policy, user_id):
-    return not ((
-        not user_has_agree_with_policy[user_id]['has_agree_with_policy']
-        if 'has_agree_with_policy' in user_has_agree_with_policy[
-                                      user_id] else True
-    ) if user_id in user_has_agree_with_policy else True)
+
+def check_user_agree_privacy(user_data_dict, user_id):
+    user_info = user_data_dict.get(user_id)
+    if not user_info:
+        return False
+
+    return user_info.get('has_agree_with_policy', False)
 
 
 async def identify_user(message: Message,

@@ -14,3 +14,5 @@ pydantic  # Data validation using Python type hints
 pydantic-settings  # Settings management using Pydantic
 
 pytest==9.0.2  # pytest: simple powerful testing with Python
+
+httpx
