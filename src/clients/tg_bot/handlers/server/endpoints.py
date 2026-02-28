@@ -1,4 +1,8 @@
 register_endpoint = '/auth/register'
+login_endpoint = '/auth/login'
 health_endpoint = '/health'
 phone_user_in_db_endpoint = '/users/info/user_in_db'
 support_endpoint = '/support/'
+change_username_endpoint = '/settings/me/username'
+change_password_endpoint = '/settings/me/password'
+info_by_id_endpoint = '/users/info/id'

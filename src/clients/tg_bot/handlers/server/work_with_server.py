@@ -1,50 +1,92 @@
 import logging
 
-import requests
+import httpx
 
 from src.clients.config import path_URL_to_server, HEADERS
 from src.clients.registration import register_user
 from src.clients.tg_bot.handlers.server.endpoints import (health_endpoint,
                                                           phone_user_in_db_endpoint,
-                                                          support_endpoint)
+                                                          support_endpoint,
+                                                          change_username_endpoint,
+                                                          change_password_endpoint,
+                                                          info_by_id_endpoint,
+                                                          login_endpoint)
 
-
+client = httpx.AsyncClient(base_url=path_URL_to_server,
+                           timeout=10.0)
 logger = logging.getLogger("ormatura")
 
 
-def is_server_running(url: str = path_URL_to_server) -> bool:
+async def close_client():
+    await client.aclose()
+
+
+async def is_server_running() -> bool:
     endpoint = health_endpoint
 
     try:
-        response = requests.get(url+endpoint, timeout=5)
-
-        if response.status_code == 200 and response.json().get('status') == 'ok':
+        response = await client.get(endpoint)
+        response.raise_for_status()
+        if response.json().get('status') == 'ok':
             return True
-    except requests.exceptions.RequestException as e:
+
+    except httpx.RequestError as e:
         logger.info(f"Сервер не работает ❌ \n{e}")
+    except httpx.HTTPStatusError as e:
+        logger.info(f"Сервер не работает ❌ \n{e}")
+
     return False
 
 
-def user_in_db(phone_number: str) -> bool:
+async def user_in_db(phone_number: str) -> bool:
     endpoint = phone_user_in_db_endpoint
 
     this_headers = HEADERS.copy()
     this_headers.update({'X-Phone-Number': phone_number})
-    if_user_in_bd = requests.get(path_URL_to_server + endpoint, headers=this_headers)
 
-    return if_user_in_bd.json()['user_in_db']
+    try:
+        if_user_in_bd = await client.get(endpoint, headers=this_headers)
+
+        if_user_in_bd.raise_for_status()
+        return if_user_in_bd.json().get("user_in_db", False)
+
+    except httpx.RequestError as e:
+        logger.error(f"Ошибка сервера:{e}")
+        return False
+    except httpx.HTTPStatusError as e:
+        logger.error(f"Ошибка сервера:{e}")
+        return False
 
 # Регистрирует пользователя в БД
 
 
-def register_user_tg_bot(phone_number: str, username: str, password: str) -> tuple[bool, str, str]:
+async def register_user_tg_bot(phone_number: str, username: str, password: str) -> tuple[bool, str, str]:
     """Возвращает: (успех, сообщение, данные)"""
-    success, message_text, user_data = register_user(phone_number, username, password)
+    success, message_text, user_data = await register_user(phone_number, username, password)
 
     return success, message_text, user_data
 
 
-def supporting_user(user_id: int, username: str, user_first_ser_names: str, text: str):
+async def login(username: str, password: str) -> str | None:
+    endpoint = login_endpoint
+
+    payload = {"username": username, "password": password}
+    try:
+        response = await client.post(endpoint, json=payload)
+        response.raise_for_status()
+
+        data = response.json()
+        token = data.get("access_token")
+        return token
+    except httpx.RequestError as e:
+        logger.error(f"Ошибка сервера:{e}")
+        return None
+    except httpx.HTTPStatusError as e:
+        logger.error(f"Ошибка сервера:{e}")
+        return None
+
+
+async def supporting_user(user_id: int, username: str, user_first_ser_names: str, text: str):
     endpoint = support_endpoint
 
     body = {
@@ -53,16 +95,88 @@ def supporting_user(user_id: int, username: str, user_first_ser_names: str, text
         "user_first_ser_names": user_first_ser_names,
         'text': text
     }
+    try:
+        response = await client.post(endpoint, json=body, headers=HEADERS)
 
-    response = requests.post(path_URL_to_server + endpoint, json=body, headers=HEADERS)
+        if response.status_code != 200:
+            logger.info(f'Ошибка: {response.status_code}, содержание ответа сервера: {response.text}')
 
-    if response.status_code != 200:
-        logger.info(f'Ошибка: {response.status_code}, содержание ответа сервера: {response.text}')
+        success = response.status_code == 200
 
-    success = response.status_code == 200
+        if success:
+            return True, 'Спасибо за помощь!\nМы сообщим вам, когда ошибка будет исправлена.'
+        else:
+            return False, f'Ошибка на стороне сервера {response.status_code}'
+    except httpx.RequestError as e:
+        logger.error(f"Ошибка сервера:{e}")
+        return False, f'Ошибка сети: {e}'
 
-    if success:
-        return True, '''Спасибо за помощь!
-Мы сообщим вам, когда ошибка будет исправлена.'''
-    else:
-        return False, f'Ошибка на стороне сервера {response.status_code}'
+
+async def get_username_by_id(ormatura_id: str) -> str | None:
+    endpoint = info_by_id_endpoint+f'/{ormatura_id}'
+
+    try:
+        response = await client.get(endpoint)
+        response.raise_for_status()
+        data = response.json()
+        return data.get("user", {}).get("username")
+    except httpx.RequestError as e:
+        logger.error(f"Ошибка сервера:{e}")
+        return None
+    except httpx.HTTPStatusError as e:
+        logger.error(f"Ошибка сервера:{e}")
+        return None
+
+
+async def update_username(ormatura_id: str,
+                          password: str,
+                          new_username: str) -> tuple[bool, str]:
+    # По id узнаем ник пользователя
+    username = await get_username_by_id(ormatura_id)
+    if not username:
+        return False, 'Аккаунт не найден'
+
+    token = await login(username, password)
+    if not token:
+        return False, 'Ошибка авторизации'
+    headers = {"Authorization": f"Bearer {token}"}
+
+    endpoint = change_username_endpoint
+    try:
+        response = await client.patch(endpoint,
+                                      json={'username': new_username},
+                                      headers=headers)
+        if response.status_code != 200:
+            error = response.json()
+            return False, f'Ошибка изменения username: {error}'
+        return True, ''
+    except httpx.RequestError as e:
+        logger.error(f"Ошибка сервера:{e}")
+        return False, f'Ошибка сети: {e}'
+
+
+async def update_password(ormatura_id: str, password: str, new_password: str):
+
+    # По id узнаем ник пользователя
+    username = await get_username_by_id(ormatura_id)
+    if not username:
+        return False, 'Аккаунт не найден'
+
+    token = await login(username, password)
+    if not token:
+        return False, 'Ошибка авторизации'
+    headers = {"Authorization": f"Bearer {token}"}
+
+    endpoint = change_password_endpoint
+    try:
+        response = await client.patch(endpoint,
+                                      json={'old_password': password,
+                                            'new_password': new_password},
+                                      headers=headers)
+        if response.status_code != 200:
+            error = response.json()
+            return False, f'Ошибка изменения password: {error}'
+
+        return True, ''
+    except httpx.RequestError as e:
+        return False, f'Ошибка сети: {e}'
