@@ -100,7 +100,10 @@ def callback_data_back(user_id: int):
 
 
 async def text_to_inline_has_acc(user_id: int, message: Message) -> str:
-    if not await identify_answer_server(message):
+    identified, user_data_phone, flag_user_data_phone = await identify_user(message,
+                                                                            user_has_agree_with_policy,
+                                                                            user_id)
+    if not identified:
         return 'У Вас еще нет аккаунта'
 
     ormatura_id = await get_ormatura_id_by_tg_id(get_db(), user_id)
@@ -126,7 +129,7 @@ async def test_inline_k(callback: CallbackQuery):
     if identified:
         if callback.data == 'account':
             text_no = 'У Вас ещё нет аккаунта'
-            text_yes = await text_to_inline_has_acc(user_id)
+            text_yes = await text_to_inline_has_acc(user_id, message=callback.message)
             await indentify_account(user_data_phone, callback.message, text_no, text_yes, True)
 
         elif callback.data == 'support':
@@ -224,7 +227,7 @@ async def get_contact(message: Message):
 
     if identified:
         text_no = text_to_remove_button
-        text_yes = await text_to_inline_has_acc(user_id)
+        text_yes = await text_to_inline_has_acc(user_id, message)
         await indentify_account(user_data_phone, message, text_no, text_yes)
 
 
