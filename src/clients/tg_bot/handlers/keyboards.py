@@ -48,7 +48,7 @@ def noaccount_only_add_client_db():
 def yesaccount():
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
-                [InlineKeyboardButton(text="Изменить Ник", callback_data="changelogin")],
+                [InlineKeyboardButton(text="Изменить Username", callback_data="changelogin")],
                 [InlineKeyboardButton(text="Изменить Пароль", callback_data="changepassword")],
                 [InlineKeyboardButton(text="🔙", callback_data="back")]
         ]

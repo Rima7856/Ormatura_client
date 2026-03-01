@@ -9,21 +9,21 @@ logger = logging.getLogger("ormatura")
 """Возвращает: (успех, сообщение, данные)"""
 
 
-async def register_user(client: httpx.AsyncClient, phone_number: str, username: str, password: str) -> tuple[bool, str, dict | str]:
+async def register_user(client: httpx.AsyncClient,
+                        phone_number: str,
+                        username: str,
+                        password: str) -> tuple[bool, str, dict | str]:
     body = {
         "username": username,
         "password": password,
         "phone_number": phone_number
     }
 
-
     try:
-        response = await client.post(endpoint,
-                                 json=body,
-                                 headers=HEADERS
-                                 )
+        response = await client.post(endpoint, json=body, headers=HEADERS)
         if response.status_code != 200:
-            logger.warning(f'Регистрация, код ошибки: {response.status_code}, содержание ответа сервера: {response.text}')
+            logger.warning(f'Регистрация, код ошибки: {response.status_code},'
+                           f' содержание ответа сервера: {response.text}')
 
         success = response.status_code == 200
         try:

@@ -1,6 +1,6 @@
 from src.clients.tg_bot.databases.models import UserPhone
 from src.clients.tg_bot.databases.database import SessionLocal
-
+from src.clients.tg_bot.handlers.server.work_with_server import get_ormatura_id_by_phone
 import re
 
 
@@ -25,3 +25,12 @@ def update_user_phone(db: SessionLocal, user_id: int, phone: str):
     if user:
         user.phone = phone
         db.commit()
+
+
+async def get_ormatura_id_by_tg_id(db: SessionLocal, tg_id: int) -> str | None:
+    user = get_user_by_id(db, tg_id)
+    phone = user.phone
+
+    ormatura_id = await get_ormatura_id_by_phone(phone)
+
+    return ormatura_id

@@ -1,5 +1,7 @@
 from src.core.logger import setup_logger
 
+import re
+
 from aiogram import Dispatcher, Bot, F
 from aiogram.types import Message, CallbackQuery, ReplyKeyboardRemove
 from aiogram.filters import Command
@@ -12,12 +14,16 @@ from src.clients.tg_bot.handlers.identify import (identify_user,
                                                   indentify_account)  # , if_get_contact_this_user
 from src.clients.tg_bot.handlers.keyboards import (menu,
                                                    nazadtomenu)
-from src.clients.tg_bot.handlers.server.work_with_server import (user_in_db,
-                                                                 supporting_user,
-                                                                 register_user_tg_bot,
-                                                                 update_username,
-                                                                 update_password,
-                                                                 close_client)
+from src.clients.tg_bot.handlers.server.work_with_server import (
+    user_in_db,
+    supporting_user,
+    register_user_tg_bot,
+    update_username,
+    update_password,
+    close_client,
+    get_username_by_id,
+    # get_ormatura_id_by_phone
+    )
 from src.clients.tg_bot.handlers.support import suggestion
 
 from src.clients.tg_bot.databases.create_tables import create_tables
@@ -25,7 +31,8 @@ from src.clients.tg_bot.databases.dependencies import get_db
 from src.clients.tg_bot.databases.work_with_db_get_put_user import (add_user_phone,
                                                                     update_user_phone,
                                                                     get_user_by_phone,
-                                                                    get_user_by_id)
+                                                                    get_user_by_id,
+                                                                    get_ormatura_id_by_tg_id)
 
 logger = setup_logger()
 
@@ -36,7 +43,11 @@ dp = Dispatcher()
 
 user_has_agree_with_policy = {}
 user_temp_data = {}
-user_username_password = {}
+user_username = {}
+user_password = {}
+user_change = {}
+user_delete_messages = {}
+
 
 @dp.message(Command('start'))
 async def start_handler(message: Message):
@@ -57,6 +68,43 @@ async def menu_handler(message: Message):
     await message.answer('Меню', reply_markup=menu())
 
 
+def add_to_list_delete_messages_in_user_delete_messages(user_id: int, messages: list) -> None:
+    user_delete_messages.setdefault(user_id, {})
+    user_delete_messages[user_id].setdefault("message_delete", [])
+    user_delete_messages[user_id]["message_delete"].extend(messages)
+
+
+async def delete_messages_in_user_temp_data(user_id: int):
+    if not user_delete_messages.get(user_id):
+        return
+    if not user_delete_messages[user_id].get("message_delete"):
+        return
+
+    messages_delete = user_delete_messages.get(user_id).get("message_delete")
+    if not messages_delete:
+        return
+
+    for i in messages_delete:
+        await bot.delete_message(chat_id=user_id, message_id=i)
+        del user_delete_messages[user_id]
+        return
+
+
+def callback_data_back(user_id: int):
+    if user_id in user_temp_data:
+        del user_temp_data[user_id]
+    if user_id in user_username:
+        del user_username[user_id]
+    if user_id in user_change:
+        del user_change[user_id]
+
+
+async def text_to_inline_has_acc(user_id: int) -> str:
+    ormatura_id = await get_ormatura_id_by_tg_id(get_db(), user_id)
+    username_ormatura = await get_username_by_id(ormatura_id)
+    return f'Ваш username: {username_ormatura}'
+
+
 @dp.callback_query()
 async def test_inline_k(callback: CallbackQuery):
     if not await identify_answer_server(callback.message):
@@ -75,7 +123,7 @@ async def test_inline_k(callback: CallbackQuery):
     if identified:
         if callback.data == 'account':
             text_no = 'У Вас ещё нет аккаунта'
-            text_yes = 'Предложи идею/задай вопрос'
+            text_yes = await text_to_inline_has_acc(user_id)
             await indentify_account(user_data_phone, callback.message, text_no, text_yes, True)
 
         elif callback.data == 'support':
@@ -83,8 +131,8 @@ async def test_inline_k(callback: CallbackQuery):
             user_temp_data[user_id] = {"action": "support"}
 
         elif callback.data == 'back':
-            if user_id in user_temp_data:
-                del user_temp_data[user_id]
+            callback_data_back(user_id)
+
             await callback.message.edit_text('Меню', reply_markup=menu())
 
         # Кнопки работы с аккаунтом
@@ -95,14 +143,21 @@ async def test_inline_k(callback: CallbackQuery):
                 user_temp_data[user_id] = {"action": "registration_username"}
                 # бот собирает сообщение пользваотеля,после чего разделяет его split и добаляет в бд
             elif callback.data == 'changelogin':
-                await callback.message.edit_text('Введите новый никнейм', reply_markup=nazadtomenu())
-                user_temp_data[user_id] = {"action": "change_username"}
+                this_message = await callback.message.edit_text('Введите пароль от аккаунта:',
+                                                                reply_markup=nazadtomenu())
+                add_to_list_delete_messages_in_user_delete_messages(user_id,
+                                                                    [this_message.message_id])
+
+                user_temp_data[user_id] = {"action": "password_reset"}
+                user_change[user_id] = {"change": "username"}
                 # бот собирает сообщение пользваотеля,после чего изменяет его ник в бд
             elif callback.data == 'changepassword':
-                await callback.message.edit_text('Введите новый пароль', reply_markup=nazadtomenu())
-                user_temp_data[user_id] = {"action": "change_password"}
-                # бот собирает сообщение пользваотеля,после чего изменяет его пароль в бд
-        # В случае если номер телефона не в БД у тг-бота
+                this_message = await callback.message.edit_text('Введите пароль от аккаунта:',
+                                                                reply_markup=nazadtomenu())
+                add_to_list_delete_messages_in_user_delete_messages(user_id, [this_message.message_id])
+
+                user_temp_data[user_id] = {"action": "password_reset"}
+                user_change[user_id] = {"change": "password"}
         else:
             await identify_user(callback.message, user_has_agree_with_policy, user_id, True)
 
@@ -137,12 +192,8 @@ async def get_contact(message: Message):
     # Убираем клавиатуру
     deleting_keyboard = await message.answer('Обновление базы данных 🔄', reply_markup=ReplyKeyboardRemove())
 
-    # Добавить сюда логику добавления пользователя на сервер
     if existing_by_user:
-        # уже есть пользователь — обновляем номер
         update_user_phone(db, user_id, phone)
-
-        # del if_get_contact_this_user[user_id]
 
         text_to_remove_button = f"Ваш номер обновлен на {phone[:2] + '*' * len(phone[2:-4]) + phone[-4:]} 🔄"
     elif existing_by_phone:
@@ -170,11 +221,8 @@ async def get_contact(message: Message):
 
     if identified:
         text_no = text_to_remove_button
-        text_yes = 'Предложи идею/задай вопрос'
+        text_yes = await text_to_inline_has_acc(user_id)
         await indentify_account(user_data_phone, message, text_no, text_yes)
-
-
-import re
 
 
 def validate_input(text: str, field: str) -> tuple[bool, str]:
@@ -196,6 +244,38 @@ def validate_input(text: str, field: str) -> tuple[bool, str]:
         return False, "Неверное поле для проверки"
 
 
+async def validate_change_credential(user_id: int, message: Message, text: str, type_: str) -> bool:
+    password = user_password.get(user_id)
+
+    if not password:
+        user_temp_data[user_id]["action"] = "password_reset"
+        await message.answer("Введите пароль снова:")
+        return False
+
+    ormatura_id = await get_ormatura_id_by_tg_id(get_db(), user_id)
+
+    if not ormatura_id:
+        await message.answer("Ошибка: пользователь не найден")
+        callback_data_back(user_id)
+
+        await message.answer('Меню', reply_markup=menu())
+        return False
+
+    text = text.strip()
+
+    valid, error_valid = validate_input(text, type_)
+
+    if not valid:
+        await message.answer(f"❌ {error_valid}")
+        if type_ == "password":
+            await message.answer("Введите пароль снова:")
+        else:
+            await message.answer("Введите username снова:")
+        return False
+
+    return True
+
+
 @dp.message(F.text)
 async def handle_text_input(message: Message):
     if not await identify_answer_server(message):
@@ -203,6 +283,8 @@ async def handle_text_input(message: Message):
     user = message.from_user
     user_id = user.id
     text = message.text.strip()
+
+    await delete_messages_in_user_temp_data(user_id)
 
     identified, user_data_phone, flag_user_data_phone = await identify_user(message, user_has_agree_with_policy,
                                                                             user_id, False, True)
@@ -236,7 +318,6 @@ async def handle_text_input(message: Message):
 
             # Обработка регистрации
             if action == "registration_username":
-
                 text = text.strip()
                 type_ = "username"
                 valid, error_valid = validate_input(text, type_)
@@ -246,64 +327,138 @@ async def handle_text_input(message: Message):
                     await message.answer("Введите username снова:")
                     return
 
-                user_username_password[user_id] = {'username': text}
+                user_username[user_id] = {'username': text}
 
                 await message.answer('Введите пароль пользователя:',
-                                                 reply_markup=nazadtomenu())
+                                     reply_markup=nazadtomenu())
                 user_temp_data[user_id] = {"action": "registration_password"}
 
             elif action == "registration_password":
                 text = text.strip()
 
+                await message.delete()
+
                 type_ = "password"
                 valid, error_valid = validate_input(text, type_)
 
                 if not valid:
-                    await message.answer(f"❌ {error_valid}")
-                    await message.answer("Введите пароль снова:")
+                    this_message = await message.answer(f"❌ {error_valid}")
+                    this_message2 = await message.answer("Введите пароль снова:")
+                    add_to_list_delete_messages_in_user_delete_messages(
+                        user_id,
+                        [this_message.message_id, this_message2.message_id])
+
                     return
 
-                user_username_password[user_id]['password'] = text
+                username = user_username.get(user_id).get('username')
+                password = text
 
-                username = user_username_password.get(user_id).get('username')
-                password = user_username_password.get(user_id).get('password')
-
-                success, result_msg, user_data =  await register_user_tg_bot(phone_number, username, password)
+                success, result_msg, user_data = await register_user_tg_bot(
+                    phone_number,
+                    username,
+                    password
+                )
                 if success:
                     await message.answer(f"✅ {result_msg}", reply_markup=menu())
                 elif result_msg == 'Ошибка 400':
-                    await message.answer(f"❌ {user_data}. Введите: заново пароль")
+                    await message.answer(f"❌ {user_data}")
+                    del user_username[user_id]
                     user_temp_data[user_id] = {"action": "registration_username"}
+                    await message.answer("Введите username снова:")
                     return
                 else:
                     await message.answer(f"❌ {result_msg}. {user_data}")
+                    del user_username[user_id]
                     user_temp_data[user_id] = {"action": "registration_username"}
+                    await message.answer("Введите username снова:")
+                    return
+
+                del user_temp_data[user_id]
+
+            elif action == "password_reset":
+                text = text.strip()
 
                 await message.delete()
-                del user_temp_data[user_id]
+
+                type_ = "password"
+                valid, error_valid = validate_input(text, type_)
+
+                if not valid:
+                    this_message = await message.answer(f"❌ {error_valid}")
+                    this_message2 = await message.answer("Введите пароль снова:")
+
+                    add_to_list_delete_messages_in_user_delete_messages(
+                        user_id,
+                        [this_message.message_id, this_message2.message_id])
+                    return
+
+                password = text
+                user_password[user_id] = {'password': password}
+
+                if user_change.get(user_id):
+                    if user_change.get(user_id).get('change') == "username":
+                        user_temp_data[user_id]["action"] = "change_username"
+                        await message.answer('Введите новый username:', reply_markup=nazadtomenu())
+                    if user_change.get(user_id).get('change') == "password":
+                        user_temp_data[user_id]["action"] = "change_password"
+                        this_message = await message.answer('Введите новый пароль:', reply_markup=nazadtomenu())
+                        add_to_list_delete_messages_in_user_delete_messages(user_id, [this_message.message_id])
+                else:
+                    callback_data_back(user_id)
+                    return
 
             elif action == "change_username":
+                text = text.strip()
+                valid = await validate_change_credential(user_id, message, text, 'username')
+                if not valid:
+                    # callback_data_back(user_id)
+                    return
 
-                # #     Обработка смены никнейма
-                # success, result_msg = await update_username(phone_number, text_no)
-                #
-                # if success:
-                #     await message.answer(f"✅ {result_msg}", reply_markup=menu())
-                # else:
-                #     await message.answer(f"❌ {result_msg}")
+                get_connect_server_message = await message.answer('Получение ответа от сервера 🔄')
 
-                del user_temp_data[user_id]
+                password = user_password.get(user_id).get('password')
+                ormatura_id = await get_ormatura_id_by_tg_id(get_db(), user_id)
+                new_username = text
+                success, error = await update_username(ormatura_id, password, new_username)
+
+                await bot.delete_message(chat_id=user_id, message_id=get_connect_server_message.message_id)
+
+                if success:
+                    await message.answer(f"✅ Ваш username успешно изменен на {new_username}", reply_markup=menu())
+                else:
+                    await message.answer(f"❌ {error}")
+
+                callback_data_back(user_id)
+                return
 
             elif action == "change_password":
-                # # Обработка смены пароля
-                # success, result_msg = await update_password(phone_number, text_no)
-                #
-                # if success:
-                #     await message.answer(f"✅ {result_msg}", reply_markup=menu())
-                # else:
-                #     await message.answer(f"❌ {result_msg}")
+                text = text.strip()
 
-                del user_temp_data[user_id]
+                await message.delete()
+
+                new_password = text
+                valid = await validate_change_credential(user_id, message, text, 'password')
+                if not valid:
+                    # callback_data_back(user_id)
+                    return
+
+                get_connect_server_message = await message.answer('Получение ответа от сервера 🔄')
+
+                password = user_password.get(user_id).get('password')
+                ormatura_id = await get_ormatura_id_by_tg_id(get_db(), user_id)
+                success, error = await update_password(ormatura_id, password, new_password)
+
+                await bot.delete_message(chat_id=user_id,
+                                         message_id=get_connect_server_message.message_id)
+
+                if success:
+                    await message.answer("✅ Ваш пароль успешно изменен",
+                                         reply_markup=menu())
+                else:
+                    await message.answer(f"❌ Ошибка: {error}")
+
+                callback_data_back(user_id)
+                return
 
 
 async def main():
