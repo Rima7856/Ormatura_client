@@ -307,7 +307,7 @@ async def handle_text_input(message: Message):
             user_first_ser_names = f"{user.first_name} {user.last_name}" if user.last_name else user.first_name
             username = user.username if user.username else ''
 
-            success, text_success = supporting_user(user_id, username, user_first_ser_names, text)
+            success, text_success = await supporting_user(user_id, username, user_first_ser_names, text)
 
             text_to_developer = suggestion(user_id, username, user_first_ser_names, text)
             await bot.send_message(chat_id=telegram_id_group_support, text=text_to_developer)
