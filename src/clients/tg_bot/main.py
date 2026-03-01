@@ -99,7 +99,10 @@ def callback_data_back(user_id: int):
         del user_change[user_id]
 
 
-async def text_to_inline_has_acc(user_id: int) -> str:
+async def text_to_inline_has_acc(user_id: int, message: Message) -> str:
+    if not await identify_answer_server(message):
+        return 'У Вас еще нет аккаунта'
+
     ormatura_id = await get_ormatura_id_by_tg_id(get_db(), user_id)
     username_ormatura = await get_username_by_id(ormatura_id)
     return f'Ваш username: {username_ormatura}'
