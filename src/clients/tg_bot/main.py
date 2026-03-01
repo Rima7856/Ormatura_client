@@ -214,8 +214,8 @@ async def get_contact(message: Message):
     user_not_in_db_server = not await user_in_db(phone)
 
     if user_not_in_db_server:
-        await message.answer('Введите ник и пароль в формате: НИК ПАРОЛЬ', reply_markup=nazadtomenu())
-        user_temp_data[user_id] = {"action": "registration"}
+        await message.answer('Введите username пользователя:', reply_markup=nazadtomenu())
+        user_temp_data[user_id] = {"action": "registration_username"}
 
         return
 
@@ -252,7 +252,8 @@ async def validate_change_credential(user_id: int, message: Message, text: str, 
 
     if not password:
         user_temp_data[user_id]["action"] = "password_reset"
-        await message.answer("Введите пароль снова:")
+        await message.answer("Введите пароль снова:",
+                             reply_markup=nazadtomenu())
         return False
 
     ormatura_id = await get_ormatura_id_by_tg_id(get_db(), user_id)
@@ -271,9 +272,11 @@ async def validate_change_credential(user_id: int, message: Message, text: str, 
     if not valid:
         await message.answer(f"❌ {error_valid}")
         if type_ == "password":
-            await message.answer("Введите пароль снова:")
+            await message.answer("Введите пароль снова:",
+                                 reply_markup=nazadtomenu())
         else:
-            await message.answer("Введите username снова:")
+            await message.answer("Введите username снова:",
+                                 reply_markup=nazadtomenu())
         return False
 
     return True
@@ -327,13 +330,15 @@ async def handle_text_input(message: Message):
 
                 if not valid:
                     await message.answer(f"❌ {error_valid}")
-                    await message.answer("Введите username снова:")
+                    await message.answer("Введите username снова:",
+                                         reply_markup=nazadtomenu())
                     return
 
                 user_username[user_id] = {'username': text}
 
-                await message.answer('Введите пароль пользователя:',
-                                     reply_markup=nazadtomenu())
+                this_message = await message.answer('Введите пароль пользователя:',
+                                                    reply_markup=nazadtomenu())
+                add_to_list_delete_messages_in_user_delete_messages(user_id, [this_message.message_id])
                 user_temp_data[user_id] = {"action": "registration_password"}
 
             elif action == "registration_password":
@@ -346,7 +351,8 @@ async def handle_text_input(message: Message):
 
                 if not valid:
                     this_message = await message.answer(f"❌ {error_valid}")
-                    this_message2 = await message.answer("Введите пароль снова:")
+                    this_message2 = await message.answer("Введите пароль снова:",
+                                                         reply_markup=nazadtomenu())
                     add_to_list_delete_messages_in_user_delete_messages(
                         user_id,
                         [this_message.message_id, this_message2.message_id])
@@ -367,13 +373,15 @@ async def handle_text_input(message: Message):
                     await message.answer(f"❌ {user_data}")
                     del user_username[user_id]
                     user_temp_data[user_id] = {"action": "registration_username"}
-                    await message.answer("Введите username снова:")
+                    await message.answer("Введите username снова:",
+                                         reply_markup=nazadtomenu())
                     return
                 else:
                     await message.answer(f"❌ {result_msg}. {user_data}")
                     del user_username[user_id]
                     user_temp_data[user_id] = {"action": "registration_username"}
-                    await message.answer("Введите username снова:")
+                    await message.answer("Введите username снова:",
+                                         reply_markup=nazadtomenu())
                     return
 
                 del user_temp_data[user_id]
@@ -388,7 +396,8 @@ async def handle_text_input(message: Message):
 
                 if not valid:
                     this_message = await message.answer(f"❌ {error_valid}")
-                    this_message2 = await message.answer("Введите пароль снова:")
+                    this_message2 = await message.answer("Введите пароль снова:",
+                                                         reply_markup=nazadtomenu())
 
                     add_to_list_delete_messages_in_user_delete_messages(
                         user_id,
