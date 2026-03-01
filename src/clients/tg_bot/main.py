@@ -100,14 +100,11 @@ def callback_data_back(user_id: int):
 
 
 async def text_to_inline_has_acc(user_id: int, message: Message) -> str:
-    identified, user_data_phone, flag_user_data_phone = await identify_user(message,
-                                                                            user_has_agree_with_policy,
-                                                                            user_id)
-    if not identified:
-        return 'У Вас еще нет аккаунта'
-
     ormatura_id = await get_ormatura_id_by_tg_id(get_db(), user_id)
+    if not ormatura_id:
+        return 'Добавьте номер телефона'
     username_ormatura = await get_username_by_id(ormatura_id)
+
     return f'Ваш username: {username_ormatura}'
 
 

@@ -29,7 +29,12 @@ def update_user_phone(db: SessionLocal, user_id: int, phone: str):
 
 async def get_ormatura_id_by_tg_id(db: SessionLocal, tg_id: int) -> str | None:
     user = get_user_by_id(db, tg_id)
+    if not user:
+        return None
     phone = user.phone
+
+    if not phone:
+        return None
 
     ormatura_id = await get_ormatura_id_by_phone(phone)
 
