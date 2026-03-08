@@ -246,7 +246,9 @@ async def handle_text_input(message: Message, state: FSMContext):
         return
 
     if current_state == UserStates.support.state:
-        user_first_ser_names = f"{message.from_user.first_name} {message.from_user.last_name}" if message.from_user.last_name else message.from_user.first_name
+        user_first_ser_names = (f"{message.from_user.first_name} {message.from_user.last_name}"
+                                if message.from_user.last_name else message.from_user.first_name)
+
         username = message.from_user.username or ''
 
         success, text_success = await supporting_user(user_id, username, user_first_ser_names, text)
@@ -273,7 +275,7 @@ async def handle_text_input(message: Message, state: FSMContext):
         return
 
     if current_state == UserStates.registration_password.state:
-        
+
         await bot.delete_message(chat_id=user_id, message_id=message.message_id)
 
         valid, error_valid = validate_input(text, 'password')
@@ -308,7 +310,7 @@ async def handle_text_input(message: Message, state: FSMContext):
         return
 
     if current_state == UserStates.password_reset_current.state:
-        
+
         await bot.delete_message(chat_id=user_id, message_id=message.message_id)
 
         valid, error_valid = validate_input(text, 'password')
@@ -355,7 +357,7 @@ async def handle_text_input(message: Message, state: FSMContext):
         return
 
     if current_state == UserStates.change_password.state:
-        
+
         await bot.delete_message(chat_id=user_id, message_id=message.message_id)
 
         valid, error_valid = validate_input(text, 'password')
