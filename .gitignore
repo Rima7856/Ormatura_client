@@ -13,3 +13,4 @@ __pycache__/
 *.iml
 .log
 /src/core/logs/
+Ormatura_client.code-workspace
