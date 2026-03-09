@@ -20,7 +20,7 @@ error_wrong_password_login = str({'detail': 'Неверный логин или 
 
 def validate_error_and_token(token: str, error: str | None) -> tuple[bool, str]:
     if not token:
-        if error == error_wrong_password_login:
+        if error == 'неверный пароль':
             return False, 'Ошибка авторизации: неверный пароль'
         return False, f'Ошибка авторизации: \n{error}'
     return True, ''
@@ -112,6 +112,8 @@ async def login(username: str, password: str) -> tuple[str | None, str] | None:
         logger.error(f"Ошибка сервера: {e}")
         return None, str(e)
     except httpx.HTTPStatusError as e:
+        if e.response.status_code == 401:
+            return None, 'неверный пароль'
         logger.error(f"Ошибка сервера: {e}")
         return None, str(e.response.json())
 

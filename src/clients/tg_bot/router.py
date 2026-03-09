@@ -53,6 +53,11 @@ async def schedule_delete(state: FSMContext, message_id: int) -> None:
     await state.update_data(delete_messages=messages)
 
 
+async def clear_all_state_data_and_go_back_to_menu(state: FSMContext, message: Message) -> None:
+    await state.clear()
+    await message.answer('Меню', reply_markup=menu())
+
+
 async def delete_scheduled_messages(state: FSMContext, user_id: int) -> None:
     data = await state.get_data()
     messages = data.get('delete_messages', []) or []
@@ -146,8 +151,7 @@ async def callback_handler(callback: CallbackQuery, state: FSMContext):
         return
 
     if callback.data == 'back':
-        await state.clear()
-        await callback.message.edit_text('Меню', reply_markup=menu())
+        await clear_all_state_data_and_go_back_to_menu(state, callback.message)
         return
 
     if not flag_user_data_phone:
@@ -325,20 +329,20 @@ async def handle_text_input(message: Message, state: FSMContext):
 
         ormatura_id = await get_ormatura_id_by_tg_id(get_db(), user_id)
         if not ormatura_id:
-            await message.answer("❌ Ошибка: не найден аккаунт, связанный с этим Telegram ID.")
+            await message.answer("❌ Ошибка: не найден аккаунт, связанный с этим Telegram ID.", reply_markup=menu())
             await state.clear()
             return
 
         username_ormatura = await get_username_by_id(ormatura_id)
         if not username_ormatura:
-            await message.answer("❌ Аккаунт не найден")
+            await message.answer("❌ Аккаунт не найден", reply_markup=menu())
             await state.clear()
             return
 
         token, error = await login(username_ormatura, password)
         valid_token, error_valid = validate_error_and_token(token, error)
         if not valid_token:
-            await message.answer(f"❌ {error_valid}")
+            await message.answer(f"❌ {error_valid}", reply_markup=menu())
             await state.clear()
             return
 
@@ -399,7 +403,7 @@ async def handle_text_input(message: Message, state: FSMContext):
         if success:
             await message.answer("✅ Ваш пароль успешно изменен", reply_markup=menu())
         else:
-            await message.answer(f"❌ Ошибка: {error}")
+            await message.answer(f"❌ Ошибка: {error}", reply_markup=menu())
 
         await state.clear()
         return
