@@ -151,7 +151,8 @@ async def callback_handler(callback: CallbackQuery, state: FSMContext):
         return
 
     if callback.data == 'back':
-        await clear_all_state_data_and_go_back_to_menu(state, callback.message)
+        await callback.message.edit_text('Меню', reply_markup=menu())
+        await state.clear()
         return
 
     if not flag_user_data_phone:
