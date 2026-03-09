@@ -18,6 +18,14 @@ logger = logging.getLogger("ormatura")
 error_wrong_password_login = str({'detail': 'Неверный логин или пароль'})
 
 
+def validate_error_and_token(token: str, error: str | None) -> tuple[bool, str]:
+    if not token:
+        if error == error_wrong_password_login:
+            return False, 'Ошибка авторизации: неверный пароль'
+        return False, f'Ошибка авторизации: \n{error}'
+    return True, ''
+
+
 async def close_client():
     await client.aclose()
 
@@ -150,20 +158,10 @@ async def get_username_by_id(ormatura_id: str) -> str | None:
         return None
 
 
-async def update_username(ormatura_id: str,
-                          password: str,
+async def update_username(token: str,
                           new_username: str) -> tuple[bool, str]:
-    # По id узнаем ник пользователя
-    username = await get_username_by_id(ormatura_id)
-
-    if not username:
-        return False, 'Аккаунт не найден'
-
-    token, error = await login(username, password)
     if not token:
-        if error == error_wrong_password_login:
-            return False, 'Ошибка авторизации: неверный пароль'
-        return False, f'Ошибка авторизации: \n{error}'
+        return False, 'Ошибка авторизации'
 
     headers = {"Authorization": f"Bearer {token}"}
 
@@ -181,17 +179,12 @@ async def update_username(ormatura_id: str,
         return False, f'Ошибка сети: \n{e}'
 
 
-async def update_password(ormatura_id: str, password: str, new_password: str):
-    # По id узнаем ник пользователя
-    username = await get_username_by_id(ormatura_id)
-    if not username:
-        return False, 'Аккаунт не найден'
-
-    token, error = await login(username, password)
+async def update_password(token: str, password: str, new_password: str):
     if not token:
-        if error == error_wrong_password_login:
-            return False, 'Ошибка авторизации: неверный пароль'
-        return False, f'Ошибка авторизации: \n{error}'
+        return False, 'Ошибка авторизации'
+    if not password:
+        return False, 'Ошибка авторизации: не найден текущий пароль'
+
     headers = {"Authorization": f"Bearer {token}"}
 
     endpoint = change_password_endpoint

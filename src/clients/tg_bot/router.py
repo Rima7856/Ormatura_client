@@ -1,5 +1,4 @@
-﻿
-import asyncio
+﻿import asyncio
 import re
 
 from aiogram import F
@@ -22,6 +21,8 @@ from src.clients.tg_bot.handlers.server.work_with_server import (
     update_username,
     update_password,
     get_username_by_id,
+    login,
+    validate_error_and_token
 )
 from src.clients.tg_bot.handlers.support import suggestion
 from src.clients.tg_bot.databases.dependencies import get_db
@@ -313,6 +314,7 @@ async def handle_text_input(message: Message, state: FSMContext):
 
         await bot.delete_message(chat_id=user_id, message_id=message.message_id)
 
+        password = text
         valid, error_valid = validate_input(text, 'password')
         if not valid:
             this_message = await message.answer(f"❌ {error_valid}")
@@ -321,12 +323,32 @@ async def handle_text_input(message: Message, state: FSMContext):
             await schedule_delete(state, this_message2.message_id)
             return
 
-        await state.update_data(current_password=text)
+        ormatura_id = await get_ormatura_id_by_tg_id(get_db(), user_id)
+        if not ormatura_id:
+            await message.answer("❌ Ошибка: не найден аккаунт, связанный с этим Telegram ID.")
+            await state.clear()
+            return
+
+        username_ormatura = await get_username_by_id(ormatura_id)
+        if not username_ormatura:
+            await message.answer("❌ Аккаунт не найден")
+            await state.clear()
+            return
+
+        token, error = await login(username_ormatura, password)
+        valid_token, error_valid = validate_error_and_token(token, error)
+        if not valid_token:
+            await message.answer(f"❌ {error_valid}")
+            await state.clear()
+            return
+
+        await state.update_data(current_token=token)
         action = (await state.get_data()).get('action')
         if action == 'username':
             await state.set_state(UserStates.change_username)
             await message.answer('Введите новый username:', reply_markup=nazadtomenu())
         else:
+            await state.update_data(current_password=password)
             await state.set_state(UserStates.change_password)
             this_message = await message.answer('Введите новый пароль:', reply_markup=nazadtomenu())
             await schedule_delete(state, this_message.message_id)
@@ -340,12 +362,11 @@ async def handle_text_input(message: Message, state: FSMContext):
             return
 
         data = await state.get_data()
-        password = data.get('current_password')
-        ormatura_id = await get_ormatura_id_by_tg_id(get_db(), user_id)
+        token = data.get('current_token')
         new_username = text
 
         get_connect_server_message = await message.answer('Получение ответа от сервера 🔄')
-        success, error = await update_username(ormatura_id, password, new_username)
+        success, error = await update_username(token, new_username)
         await bot.delete_message(chat_id=user_id, message_id=get_connect_server_message.message_id)
 
         if success:
@@ -368,11 +389,11 @@ async def handle_text_input(message: Message, state: FSMContext):
 
         data = await state.get_data()
         password = data.get('current_password')
-        ormatura_id = await get_ormatura_id_by_tg_id(get_db(), user_id)
         new_password = text
+        token = data.get('current_token')
 
         get_connect_server_message = await message.answer('Получение ответа от сервера 🔄')
-        success, error = await update_password(ormatura_id, password, new_password)
+        success, error = await update_password(token, password, new_password)
         await bot.delete_message(chat_id=user_id, message_id=get_connect_server_message.message_id)
 
         if success:
