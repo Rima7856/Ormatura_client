@@ -8,7 +8,7 @@ id_tg_bot, SECRET_KEY_FOR_REGISTRATION = settings.ID_TG_BOT, settings.SECRET_KEY
 
 HEADERS = {'X-Secret-Key': SECRET_KEY_FOR_REGISTRATION}
 
-path_URL_to_server = "http://api.ormatura.ru"
+path_URL_to_server = "https://api.ormatura.ru/"
 
 # IN_DOCKER = os.environ.get("IN_DOCKER", "0") == "1"
 
