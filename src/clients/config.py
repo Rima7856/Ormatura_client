@@ -8,11 +8,13 @@ id_tg_bot, SECRET_KEY_FOR_REGISTRATION = settings.ID_TG_BOT, settings.SECRET_KEY
 
 HEADERS = {'X-Secret-Key': SECRET_KEY_FOR_REGISTRATION}
 
-IN_DOCKER = os.environ.get("IN_DOCKER", "0") == "1"
+path_URL_to_server = "http://api.ormatura.ru"
 
-if IN_DOCKER:
-    path_URL_to_server = "http://ormatura_server:8000"
-else:
-    path_URL_to_server = "http://127.0.0.1:8000"
+# IN_DOCKER = os.environ.get("IN_DOCKER", "0") == "1"
+
+# if IN_DOCKER:
+#     path_URL_to_server = "http://ormatura_server:8000"
+# else:
+#     path_URL_to_server = "http://127.0.0.1:8000"
 
 print(f"Connecting to server at {path_URL_to_server}")
