@@ -16,3 +16,5 @@ pydantic-settings  # Settings management using Pydantic
 pytest==9.0.2  # pytest: simple powerful testing with Python
 
 httpx
+
+aiohttp-socks
