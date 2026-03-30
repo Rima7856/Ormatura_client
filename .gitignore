@@ -14,3 +14,4 @@ __pycache__/
 .log
 /src/core/logs/
 Ormatura_client.code-workspace
+..env.swp
