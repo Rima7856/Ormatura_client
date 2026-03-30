@@ -66,8 +66,8 @@ async def delete_scheduled_messages(state: FSMContext, user_id: int) -> None:
     for m in messages:
         try:
             await bot.delete_message(chat_id=user_id, message_id=m)
-        except Exception:
-            pass
+        except Exception as e:
+            await bot.send_message(chat_id=user_id, text=f'Не удалось удалить сообщения: {e}', reply_markup=menu())
     await state.update_data(delete_messages=[])
 
 
