@@ -9,7 +9,6 @@ class Settings(BaseSettings):
     DEBUG: bool = False
     ID_TG_BOT: str = None
     SECRET_KEY_FOR_REGISTRATION: str = None
-    IF_TESTING_SERVER: bool = True
     bot_proxy: str | None = None
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
